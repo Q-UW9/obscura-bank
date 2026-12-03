@@ -23,6 +23,8 @@ One line per topic, for revision. Where each one first came up is in brackets.
 - **`async`/`await` and `Task`:** `await` frees the thread while waiting; avoid `async void` and `.Result`/`.Wait()`. [Program.cs, MigrationRunner]
 - **Inheritance and `protected override`:** `class A : B` inherits; `override` replaces a `virtual` method of the base class (C# requires both keywords explicitly, unlike Java's implicit overriding). [ObscuraApiFactory]
 - **`using` block vs `using` declaration:** `using (var x = …) { … }` disposes at the closing brace; `using var x = …;` at the end of the enclosing scope. [DatabaseFixture]
+- **Transactions with Npgsql + Dapper:** `BeginTransactionAsync()`, pass `transaction: tx` to every command, `CommitAsync()` at the end; an uncommitted transaction rolls back when it's disposed. [UserRepository]
+- **Disposal order:** several `using` declarations in one scope are disposed in reverse order (last declared, first disposed), like a stack: the transaction before its connection. [UserRepository]
 - **`IDisposable`/`IAsyncDisposable` and `await using`:** dispose at the end of scope, like Java's try-with-resources; disposing a connection returns it to the pool, disposing an uncommitted transaction rolls it back. [Program.cs, MigrationRunner]
 - **`try`/`finally`:** cleanup that must run even when an exception occurs (advisory unlock). [MigrationRunner]
 - **`const`:** a compile-time constant, like Java's `static final` for primitives. [MigrationRunner]
@@ -64,6 +66,8 @@ One line per topic, for revision. Where each one first came up is in brackets.
 - **`TimeSpan`:** a duration; arithmetic with `DateTime` (`now + timeout`, `now - lastSeen`); written as `"hh:mm:ss"` in config. [SessionOptions]
 - **Property pattern `is { } x`:** matches any non-null value and binds it to `x` in one step: `if (Compute() is { } result) …`. [AuthEndpoints]
 - **Optional parameters:** `void F(string? token = null)` can be called as `F()`; often combined with named arguments (`F(token: x)`). Java needs overloads for this. [SessionHttpTests]
+- **Integer overflow, `checked` vs `unchecked`:** C# integer arithmetic wraps around silently by default (`long.MaxValue + 1` becomes `long.MinValue`); `checked(...)` or the `CheckForOverflowUnderflow` project setting throws `OverflowException` instead. [AccountRepository]
+- **`?? throw` on a nullable value type:** `long? x … ?? throw …` gives a plain `long`; a broken invariant becomes an exception (500, logged) instead of a misleading response. [AccountEndpoints]
 - **CPU-bound vs I/O-bound:** `async` helps while *waiting* (DB, network), not while *computing*, so Argon2id is called synchronously. [PasswordHasher]
 
 ## ASP.NET Core

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "projectStart": "2026-11-16",
-  "phase": "C# trial week",
+  "phase": "Tier 1 (C# confirmed)",
   "focus": "E3",
   "milestones": [
     {
@@ -451,6 +451,11 @@
       "date": "2026-11-24",
       "by": "claude",
       "feature": "E3"
+    },
+    {
+      "text": "Keep C# (decided Dec 3, 2026); the Express fallback is dropped",
+      "date": "2026-12-03",
+      "by": "claude"
     }
   ],
   "open": [
@@ -462,7 +467,8 @@
     {
       "text": "Trial week verdict: keep C# or fall back to Express",
       "date": "2026-11-18",
-      "by": "claude"
+      "by": "claude",
+      "closed": "2026-12-03"
     },
     {
       "text": "How a transfer recipient is identified (email vs. username), with user enumeration in mind",

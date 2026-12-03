@@ -36,6 +36,19 @@ public sealed class RegisterTests : IAsyncLifetime
         Assert.Equal("alice@example.com", email);
     }
 
+    // Every registered user gets exactly one account, which is owned by them
+    [Fact]
+    public async Task Register_CreatesExactlyOneAccountForTheUser()
+    {
+        await RegisterAsync("alice@example.com", ValidPassword);
+
+        await using var conn = await _db.DataSource.OpenConnectionAsync();
+        var owners = await conn.QueryAsync<string>(
+            "SELECT u.email FROM accounts a JOIN users u ON u.id = a.user_id WHERE a.kind = 'user'");
+        
+        Assert.Equal(["alice@example.com"], owners);
+    }
+
     // Attack = stolen database
     // the stored value is an Argon2id PHC string, never the password
     [Fact]
@@ -59,6 +72,8 @@ public sealed class RegisterTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
         Assert.Equal(1L, await CountUsersAsync());
+        // The rejected registration left no extra account behind
+        Assert.Equal(1L, await CountUserAccountsAsync());
     }
 
     // Attack = check-then-insert race
@@ -73,6 +88,8 @@ public sealed class RegisterTests : IAsyncLifetime
         Assert.Equal(1, responses.Count(r => r.StatusCode == HttpStatusCode.Created));
         Assert.Equal(4, responses.Count(r => r.StatusCode == HttpStatusCode.Conflict));
         Assert.Equal(1L, await CountUsersAsync());
+        // Exactly one account, such that the 4 losers of the race are rolled back completely
+        Assert.Equal(1L, await CountUserAccountsAsync());
     }
 
     [Theory]
@@ -121,5 +138,11 @@ public sealed class RegisterTests : IAsyncLifetime
     {
         await using var conn = await _db.DataSource.OpenConnectionAsync();
         return await conn.ExecuteScalarAsync<long>("SELECT count(*) FROM users");
+    }
+
+    private async Task<long> CountUserAccountsAsync()
+    {
+        await using var conn = await _db.DataSource.OpenConnectionAsync();
+        return await conn.ExecuteScalarAsync<long>("SELECT count(*) FROM accounts WHERE kind = 'user'");
     }
 }

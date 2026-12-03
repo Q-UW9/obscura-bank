@@ -1,6 +1,7 @@
 using Dapper;
 using Microsoft.AspNetCore.Authentication;
 using Npgsql;
+using Obscura.Api.Accounts;
 using Obscura.Api.Auth;
 using Obscura.Api.Data;
 using Obscura.Api.Security;
@@ -26,6 +27,10 @@ builder.Services.AddSingleton<PasswordHasher>();
 // All SQL for users, stateless
 // It opens a pooled connection per call, so a singleton is safe
 builder.Services.AddSingleton<UserRepository>();
+
+// Read side of the ledger (balances)
+// Stateless, so a singleton like UserRepository
+builder.Services.AddSingleton<AccountRepository>();
 
 // The app's clock. Tests replace it with a FakeTimeProvider to move time forward.
 builder.Services.AddSingleton(TimeProvider.System);
@@ -64,6 +69,14 @@ if (app.Environment.IsDevelopment())
         app.Services.GetRequiredService<NpgsqlDataSource>(),
         migrationsDir,
         app.Logger);
+    
+    // Demo users with starting balance (E3)
+    // Idempotent => safe on every start
+    await DevelopmentSeed.RunAsync(
+        app.Services.GetRequiredService<NpgsqlDataSource>(),
+        app.Services.GetRequiredService<PasswordHasher>(),
+        app.Services.GetRequiredService<TimeProvider>(),
+        app.Logger);
 }
 
 // Authentication (who is this)
@@ -83,6 +96,8 @@ app.MapGet("/api/health/db", async (NpgsqlDataSource db) =>
 
 // POST /api/auth/register
 app.MapAuthEndpoints();
+// GET /api/account
+app.MapAccountEndpoints();
 
 // ARCHIVED
 // Two dev-only endpoints that verified, before any session code existed, that

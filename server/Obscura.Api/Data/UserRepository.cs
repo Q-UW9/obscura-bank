@@ -22,16 +22,31 @@ public sealed class UserRepository
         _db = db;
     }
 
-    // Insert a user and return the new id OR null when the email is already taken
+    // Insert a user AND their account in one transaction: both or neither
+    // There is never a user without an account
+    // Returns the new user id OR null when the email is already taken
     // The unique constraint decides, not a SELECT beforehand
     public async Task<long?> CreateAsync(string email, string passwordHash)
     {
         await using var conn = await _db.OpenConnectionAsync();
+        // everything below runs in one transaction; without CommitAsync it is rolled
+        // back on purpose
+        await using var tx = await conn.BeginTransactionAsync();
         try
         {
-            return await conn.ExecuteScalarAsync<long>(
+            var userId = await conn.ExecuteScalarAsync<long>(
                 "INSERT INTO users (email, password_hash) VALUES (@email, @passwordHash) RETURNING id",
-                new { email, passwordHash });
+                new { email, passwordHash },
+                transaction: tx);
+
+            // The user's account in the same transaction
+            await conn.ExecuteAsync(
+                "INSERT INTO accounts (user_id, kind) VALUES (@userId, 'user')",
+                new { userId },
+                transaction: tx);
+
+            await tx.CommitAsync();
+            return userId;
         }
         catch (PostgresException e) when (e.SqlState == PostgresErrorCodes.UniqueViolation
             && e.ConstraintName == EmailUniqueConstraint)
