@@ -5,7 +5,7 @@ import { useAuth } from '../auth/authContext'
 // Page frame for every route: toptag -> banner -> nav -> body -> footer
 // Logout lives here, so every logged-in page has it
 export function Layout() {
-  const { user, loading, logout } = useAuth()
+  const { user, loading, serverError, logout } = useAuth()
   const [logoutError, setLogoutError] = useState<string | null>(null)
 
   async function handleLogout() {
@@ -40,7 +40,8 @@ export function Layout() {
 
       <nav className="nav" aria-label="Main">
         {/* Empty until GET /api/me answered - no flash of the wrong links */}
-        {!loading && (user
+        {/* Also empty when the server is unreachable (we don't know who is logged in) */}
+        {!loading && !serverError && (user
           ? <NavLink to="/" end>Home</NavLink>
           : <>
               <NavLink to="/login">Log in</NavLink>

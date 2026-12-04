@@ -68,6 +68,8 @@ One line per topic, for revision. Where each one first came up is in brackets.
 - **Optional parameters:** `void F(string? token = null)` can be called as `F()`; often combined with named arguments (`F(token: x)`). Java needs overloads for this. [SessionHttpTests]
 - **Integer overflow, `checked` vs `unchecked`:** C# integer arithmetic wraps around silently by default (`long.MaxValue + 1` becomes `long.MinValue`); `checked(...)` or the `CheckForOverflowUnderflow` project setting throws `OverflowException` instead. [AccountRepository]
 - **`?? throw` on a nullable value type:** `long? x … ?? throw …` gives a plain `long`; a broken invariant becomes an exception (500, logged) instead of a misleading response. [AccountEndpoints]
+- **Interpolated raw strings `$$"""…{{x}}…"""`:** raw string literals need no escaping; the number of `$` sets how many braces mark a hole, so JSON braces stay literal. Java text blocks don't interpolate. [AccountEndpointTests]
+- **Explicit numeric casts lose precision silently:** `(long)(double)x` compiles without warning and rounds above 2^53; a cast is a promise, not a check. [AccountEndpointTests]
 - **CPU-bound vs I/O-bound:** `async` helps while *waiting* (DB, network), not while *computing*, so Argon2id is called synchronously. [PasswordHasher]
 
 ## ASP.NET Core
@@ -114,6 +116,7 @@ One line per topic, for revision. Where each one first came up is in brackets.
 - **`WebApplicationFactoryClientOptions`:** `BaseAddress` (`https://localhost` so `Secure` cookies are sent) and `HandleCookies` (a browser-like cookie jar, or cookies sent by hand). [ObscuraApiFactory]
 - **`SetCookieHeaderValue.Parse`:** reads a `Set-Cookie` header into typed properties (`Secure`, `HttpOnly`, `SameSite`, `Expires`, …). [SessionHttpTests]
 - **`Assert.Single(collection)`:** asserts exactly one element and returns it. [SessionHttpTests]
+- **`Assert.ThrowsAsync<T>` vs `ThrowsAnyAsync<T>`:** `ThrowsAsync` requires the *exact* type (JUnit's `assertThrows` accepts subclasses), `ThrowsAnyAsync` accepts subclasses; pass a lambda and `await` the assert. [LedgerIntegrityTests]
 
 ## Tooling
 

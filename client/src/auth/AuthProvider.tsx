@@ -16,6 +16,7 @@ async function fetchMe(): Promise<User | null> {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
+  const [serverError, setServerError] = useState(false)
 
   // On app start and on every reload, the cookie is the only source of truth
   useEffect(() => {
@@ -23,7 +24,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .then(setUser)
       .catch((err: unknown) => {
         console.error('Could not load the current user', err)
-        setUser(null)
+        setServerError(true)
       })
       .finally(() => setLoading(false))
   }, [])
@@ -49,8 +50,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const value = useMemo<AuthState>(
-    () => ({ user, loading, login, register, logout }),
-    [user, loading, login, register, logout],
+    () => ({ user, loading, serverError, login, register, logout }),
+    [user, loading, serverError, login, register, logout],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

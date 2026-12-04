@@ -29,6 +29,11 @@ Newest first. "Rewritten" means the AI replaced the whole file.
 
 | Date | File | What |
 |---|---|---|
+| 04.12.2026 | `README.md` | Edited: threat-model row "Compromised or buggy app wipes or rewrites the ledger" (append-only triggers, least-privilege DB role at deployment) |
+| 04.12.2026 | `client/public/favicon.svg` | Rewritten: the Vite default replaced by the Obscura ring from the banner logo (same geometry and colours as `.ring` in `index.css`) |
+| 04.12.2026 | `README.md` | Edited: "Running it" section (prerequisites, first run, dev script commands, manual commands) |
+| 04.12.2026 | `docs/handoff/2026-11-24-dev-script.md` | Edited: the remaining dev-script decisions (bash in paste mode, migration guard, AI-USAGE wording deferred) |
+| 03.12.2026 | `docs/handoff/2026-11-24-dev-script.md` | Edited: added the author's decisions on the dev script (and the open points) |
 | 24.11.2026 | `docs/handoff/2026-11-24-dev-script.md` | Handoff note to the Overview Chat: proposal for a dev quick-command script and how to integrate it |
 | 22.11.2026 | `client/src/index.css` | Edited: the shell fills the viewport (`min-height` on `.shell`, `flex: 1` on `.body`), so login and register share one frame height; `scrollbar-gutter: stable` on `html` |
 | 22.11.2026 | `docs/handoff/2026-11-22-claude-code-frontend.md` | Handoff note to the architecture chat: decisions from the E2 frontend session |

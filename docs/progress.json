@@ -81,13 +81,14 @@
       "steps": {
         "concept": "done",
         "note": "done",
-        "code": "doing",
-        "test": "todo"
+        "code": "done",
+        "test": "done"
       },
       "by": {
         "concept": "claude",
         "note": "claude",
-        "code": "claude"
+        "code": "claude",
+        "test": "claude"
       }
     },
     {
@@ -456,6 +457,24 @@
       "text": "Keep C# (decided Dec 3, 2026); the Express fallback is dropped",
       "date": "2026-12-03",
       "by": "claude"
+    },
+    {
+      "text": "Append-only ledger triggers stay row-level (BEFORE UPDATE OR DELETE); TRUNCATE stays possible for the test reset. At deployment: separate migration (owner) and app (SELECT/INSERT only) DB roles, since triggers don't stop the owner or a superuser.",
+      "date": "2026-12-04",
+      "by": "claude",
+      "feature": "E3"
+    },
+    {
+      "text": "Favicon: the banner ring (white outer ring, orange inner ring) as client/public/favicon.svg (Dec 4, 2026)",
+      "date": "2026-12-04",
+      "by": "claude",
+      "feature": "E3"
+    },
+    {
+      "text": "Transfer recipients are identified by a random public account number (at least 60 bits, Crockford Base32, grouped, one check character), never by email or username, so transfers can't be used for user enumeration. New migration 0006_account_numbers.sql; the treasury has no number.",
+      "date": "2026-12-04",
+      "by": "claude",
+      "feature": "E4"
     }
   ],
   "open": [
@@ -474,7 +493,8 @@
       "text": "How a transfer recipient is identified (email vs. username), with user enumeration in mind",
       "feature": "E4",
       "date": "2026-11-18",
-      "by": "claude"
+      "by": "claude",
+      "closed": "2026-12-04"
     },
     {
       "text": "Trust the HTTPS dev certificate (Secure cookie, HSTS)",
@@ -514,7 +534,8 @@
       "text": "Make an app icon / favicon (replace the Vite default) - planned for 23.11.2026 with E3",
       "date": "2026-11-22",
       "by": "claude",
-      "feature": "E3"
+      "feature": "E3",
+      "closed": "2026-12-04"
     }
   ]
 }

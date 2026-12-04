@@ -103,6 +103,70 @@ React client  ──HTTPS / JSON──▶  ASP.NET Core API  ──SQL──▶ 
 - **PostgreSQL:** users, sessions, ledger entries, audit log.
 - **monero-wallet-rpc (Tier 3):** called only by the API, never by the browser; replaces the simulated address and confirmation service.
 
+## Running it
+
+Local development only. The database credentials in `docker-compose.yml` are dev-only and must never be reused anywhere real.
+
+### Prerequisites
+
+- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- Node.js 24 with npm
+- Docker with the Compose plugin (`docker compose`)
+- For the dev script: Linux with bash. Opening the API and Vite in terminal tabs needs `xfce4-terminal`; without it the script runs them in the background instead.
+
+### First time
+
+```bash
+git clone <this repository>
+cd <repository folder>
+(cd client && npm install)
+```
+
+The first `docker compose up` creates a PostgreSQL 18 container with two databases: `obscura` (development) and `obscura_test` (wiped and rebuilt by the tests). The data lives in a Docker volume and survives restarts.
+
+### With the dev script
+
+`scripts/dev.sh` wraps the everyday commands. Run it from anywhere in the repository:
+
+```bash
+scripts/dev.sh run       # database, then API + Vite in new terminal tabs
+```
+
+| Command | What it does |
+|---|---|
+| `run [--bg]` | Starts the database and waits until it is healthy, then the API and Vite in new terminal tabs. `--bg` runs both in the background instead (logs in `.dev/logs/`). If port 5203 or 5173 is taken, it asks before stopping the process using it. |
+| `stop` | Stops Vite, the API and the database container. Data is kept. |
+| `status` | Shows the state of each part and checks the whole chain (browser → Vite → API → PostgreSQL) through `/api/health/db`. Exit code 0 only when that check passes. |
+| `logs api\|web` | Follows the log of a part started with `run --bg`. |
+| `db shell [--test]` | Opens `psql` inside the database container, for `obscura` (or `obscura_test`). No local `psql` needed. |
+| `test [--filter <expr>]` | Starts the database if needed, then runs all tests (`dotnet test`), optionally filtered. |
+
+The app is then at <http://localhost:5173>. In a terminal tab, Ctrl+C stops a part and ↑ Enter starts it again. Restarting the API also applies new database migrations, which run at API startup in development.
+
+To call it as `obscura <command>` from any folder, add a shell function to `~/.bashrc`:
+
+```bash
+obscura() { "/path/to/repository/scripts/dev.sh" "$@"; }
+```
+
+### Without the script
+
+Three terminals, from the repository root:
+
+```bash
+docker compose up -d --wait                     # 1. database
+cd server && dotnet run --project Obscura.Api   # 2. API on http://localhost:5203 (applies migrations at startup)
+cd client && npm run dev                        # 3. client on http://localhost:5173 (proxies /api to the API)
+```
+
+Other commands:
+
+```bash
+cd server && dotnet test                                    # tests (database must be running)
+docker exec -it obscura-db psql -U obscura -d obscura       # psql shell
+docker compose stop                                         # stop the database, keep the data
+```
+
 ## Threat model
 
 | Threat | Mitigation | Feature |
@@ -112,6 +176,7 @@ React client  ──HTTPS / JSON──▶  ASP.NET Core API  ──SQL──▶ 
 | Cross-site scripting | React escaping, strict CSP, HttpOnly cookies | E2, E7 |
 | Reading another user's transactions | Ownership checks on every route | E8 |
 | Double spending through concurrent requests | Database transactions with row locks | E4 |
+| Compromised or buggy app wipes or rewrites the ledger | Append-only triggers (row level), least-privilege DB role at deployment | E3, E4 |
 | Password guessing | Rate limiting, lockout, 2FA | B1, B2 |
 | Cross-site request forgery | SameSite cookies plus CSRF tokens | B3 |
 | Duplicate or replayed transfers | Idempotency keys, step-up confirmation | B4 |

@@ -10,6 +10,11 @@ export type User = {
 export type AuthState = {
   user: User | null // null = not logged in
   loading: boolean // true until the first GET /api/me has answered
+  // GET /api/me failed for another reason other than 401
+  // (server down, proxy error)
+  // -> unknown, NOT "logged out":
+  // The session may still be valid
+  serverError: boolean
   login: (email: string, password: string) => Promise<void>
   register: (email: string, password: string) => Promise<void>
   logout: () => Promise<void>
