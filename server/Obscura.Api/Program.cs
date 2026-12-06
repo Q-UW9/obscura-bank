@@ -6,6 +6,7 @@ using Obscura.Api.Auth;
 using Obscura.Api.Data;
 using Obscura.Api.Security;
 using Obscura.Api.Sessions;
+using Obscura.Api.Transfers;
 
 // Phase I
 // Registering services before Build
@@ -41,6 +42,12 @@ builder.Services.AddOptions<SessionTimeoutOptions>()
     .Bind(builder.Configuration.GetSection(SessionTimeoutOptions.SectionName))
     .Validate(o => o.IdleTimeout > TimeSpan.Zero && o.AbsoluteTimeout > o.IdleTimeout,
         "Sessions: IdleTimeout must be positive and shorter than AbsoluteTimeout.")
+    .ValidateOnStart();
+// NEW (E4): transfer limits, checked at startup
+// A missing section binds MaxAmount = 0 -> the API refuses to start instead of rejecting every transfer
+builder.Services.AddOptions<TransferOptions>()
+    .Bind(builder.Configuration.GetSection(TransferOptions.SectionName))
+    .Validate(o => o.MaxAmount > 0, "Transfers: MaxAmount must be positive.")
     .ValidateOnStart();
 
 // All SQL for sessions. Stateless (pooled connection per call)

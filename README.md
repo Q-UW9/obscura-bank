@@ -188,7 +188,7 @@ docker compose stop                                         # stop the database,
 1. Build Tier 1 first, as a thin version that works end to end.
 2. Read about each feature's concept before generating or writing code.
 3. Use generative AI to speed up implementation, then review the code line by line and rewrite anything I cannot explain.
-4. Keep a short note per feature: what it protects against, how it works, what breaks without it.
+4. Keep a short note per feature: what it protects against, how it works, what breaks without it. From E4 on, I write each note by hand first and the AI only transcribes it (see `AI-USAGE.md`).
 5. Write at least one test per security feature that performs the attack and checks that it fails (xUnit + `WebApplicationFactory`, which runs the real API in memory).
 6. Move to the next tier only when the current one is stable.
 

@@ -2,7 +2,7 @@
   "version": 1,
   "projectStart": "2026-11-16",
   "phase": "Tier 1 (C# confirmed)",
-  "focus": "E3",
+  "focus": "E4",
   "milestones": [
     {
       "text": "Project proposal (MANIFESTO, README)",
@@ -96,10 +96,15 @@
       "tier": 1,
       "name": "Transfers with a double-entry ledger",
       "steps": {
-        "concept": "todo",
-        "note": "todo",
-        "code": "todo",
+        "concept": "done",
+        "note": "doing",
+        "code": "doing",
         "test": "todo"
+      },
+      "by": {
+        "concept": "claude",
+        "note": "claude",
+        "code": "claude"
       }
     },
     {
@@ -475,6 +480,17 @@
       "date": "2026-12-04",
       "by": "claude",
       "feature": "E4"
+    },
+    {
+      "text": "Transfers: POST /api/transfers with account number + piconero string; both account rows locked FOR UPDATE in ascending id order, balance checked after the lock in the same transaction. Errors: 400 malformed / own account, 403 frozen sender, 404 unknown or frozen recipient (identical), 422 insufficient funds. Account numbers: 60-bit Crockford Base32 + Luhn mod N check character, shown XXXX-XXXX-XXXX-C.",
+      "date": "2026-12-04",
+      "by": "claude",
+      "feature": "E4"
+    },
+    {
+      "text": "Concept notes from E4 on: written by hand (deep-reading), transcribed to docs/notes without content changes; the note step is done once the author has checked the transcription",
+      "date": "2026-12-06",
+      "by": "claude"
     }
   ],
   "open": [

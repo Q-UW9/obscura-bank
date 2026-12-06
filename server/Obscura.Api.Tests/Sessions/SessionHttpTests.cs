@@ -13,7 +13,6 @@ public sealed class SessionHttpTests : IAsyncLifetime
 {
     private const string Email = "alice@example.com";
     private const string Password = "correct horse battery staple";
-    private const string CookieName = "__Host-session";
 
     private readonly DatabaseFixture _db;
     private readonly HttpClient _client; // https + cookies sent by hand
@@ -173,19 +172,14 @@ public sealed class SessionHttpTests : IAsyncLifetime
     private Task<HttpResponseMessage> LogoutAsync(string? token) =>
         SendAsync(HttpMethod.Post, "/api/auth/logout", token);
 
-    private Task<HttpResponseMessage> SendAsync(HttpMethod method, string url, string? token, HttpContent? content = null)
-    {
-        var request = new HttpRequestMessage(method, url) { Content = content };
-        if (token is not null)
-            request.Headers.Add("Cookie", $"{CookieName}={token}");
-        return _client.SendAsync(request);
-    }
+    private Task<HttpResponseMessage> SendAsync(HttpMethod method, string url, string? token, HttpContent? content = null) =>
+        _client.SendWithSessionAsync(method, url, token, content);
 
     private static SetCookieHeaderValue SessionCookieFrom(HttpResponseMessage response)
     {
         var header = Assert.Single(response.Headers.GetValues("Set-Cookie"));
         var cookie = SetCookieHeaderValue.Parse(header);
-        Assert.Equal(CookieName, cookie.Name.ToString());
+        Assert.Equal(TestHttp.CookieName, cookie.Name.ToString());
         return cookie;
     }
 

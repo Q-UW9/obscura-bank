@@ -35,7 +35,7 @@ public sealed class DevelopmentSeedTests : IAsyncLifetime
                 ("carol@obscura.test", 10_000_000_000_000_001L),
             ],
             await ReadUserBalancesAsync());
-        Assert.Equal(3L, await CountAsync("SELECT count(*) FROM transfers"));
+        Assert.Equal(3L, await _db.DataSource.CountAsync("SELECT count(*) FROM transfers"));
     }
 
     // The seeded password really logs in: the hash went through the same PasswordHasher
@@ -66,11 +66,5 @@ public sealed class DevelopmentSeedTests : IAsyncLifetime
             ORDER BY u.email
             """);
         return rows.ToArray();
-    }
-
-    private async Task<long> CountAsync(string sql)
-    {
-        await using var conn = await _db.DataSource.OpenConnectionAsync();
-        return await conn.ExecuteScalarAsync<long>(sql);
     }
 }

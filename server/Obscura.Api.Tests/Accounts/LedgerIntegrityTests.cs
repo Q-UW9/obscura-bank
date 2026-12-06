@@ -41,8 +41,8 @@ public sealed class LedgerIntegrityTests : IAsyncLifetime
         Assert.Equal("23514", ex.SqlState);
 
         // Nothing of the transfer survived
-        Assert.Equal(0L, await CountAsync("SELECT count(*) FROM transfers"));
-        Assert.Equal(0L, await CountAsync("SELECT count(*) FROM ledger_entries"));
+        Assert.Equal(0L, await _db.DataSource.CountAsync("SELECT count(*) FROM transfers"));
+        Assert.Equal(0L, await _db.DataSource.CountAsync("SELECT count(*) FROM ledger_entries"));
     }
 
     // A user with an account, inserted directly
@@ -66,7 +66,7 @@ public sealed class LedgerIntegrityTests : IAsyncLifetime
     [InlineData("DELETE FROM transfers")]
     public async Task CommittedLedger_RejectsUpdateAndDelete(string sql)
     {
-        await IssueAsync(await CreateUserAccountAsync(), 5);
+        await _db.DataSource.IssueAsync(await CreateUserAccountAsync(), 5);
 
         await using var conn = await _db.DataSource.OpenConnectionAsync();
         var ex = await Assert.ThrowsAsync<PostgresException>(() => conn.ExecuteAsync(sql));
@@ -76,8 +76,8 @@ public sealed class LedgerIntegrityTests : IAsyncLifetime
         Assert.Contains("append-only", ex.MessageText);
 
         // Still exactly the one balanced pair
-        Assert.Equal(2L, await CountAsync("SELECT count(*) FROM ledger_entries"));
-        Assert.Equal(0L, await CountAsync("SELECT COALESCE(SUM(amount), 0)::bigint FROM ledger_entries"));
+        Assert.Equal(2L, await _db.DataSource.CountAsync("SELECT count(*) FROM ledger_entries"));
+        Assert.Equal(0L, await _db.DataSource.CountAsync("SELECT COALESCE(SUM(amount), 0)::bigint FROM ledger_entries"));
     }
 
     // A balanced transfer the trigger accepts: treasury +5, user -5 (an overdraft)
@@ -87,32 +87,4 @@ public sealed class LedgerIntegrityTests : IAsyncLifetime
     //     await IssueAsync(await CreateUserAccountAsync(), -5);
     // }
     // Kept because it proves the invariant check can fail
-
-    // A correct, balanced issue transfer: treasury -amount, account +amount
-    private async Task IssueAsync(long accountId, long amount)
-    {
-        await using var conn = await _db.DataSource.OpenConnectionAsync();
-        await using var tx = await conn.BeginTransactionAsync();
-
-        var transferId = await conn.ExecuteScalarAsync<long>(
-            "INSERT INTO transfers (kind, created_at) VALUES ('issue', now()) RETURNING id",
-            transaction: tx);
-
-        await conn.ExecuteAsync(
-            """
-            INSERT INTO ledger_entries (transfer_id, account_id, amount) VALUES
-                (@transferId, (SELECT id FROM accounts WHERE kind = 'treasury'), @debit),
-                (@transferId, @accountId, @amount)
-            """,
-            new { transferId, accountId, amount, debit = -amount },
-            transaction: tx);
-
-        await tx.CommitAsync();
-    }
-    
-    private async Task<long> CountAsync(string sql)
-    {
-        await using var conn = await _db.DataSource.OpenConnectionAsync();
-        return await conn.ExecuteScalarAsync<long>(sql);
-    }
 }

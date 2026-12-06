@@ -19,9 +19,14 @@ Obscura Bank is a Web Technologies course project, and it has two learning goals
 | SQL migrations (`db/migrations/`) | Me | Same as C#. |
 | Setup and config (Docker, `dotnet`, `npm`, `appsettings`, `vite.config.ts`, git) | Me | The AI guides me step by step. I run every command myself. |
 | **CSS** (`client/src/**/*.css`) | **AI, directly** | Written into the files by the AI. I review the result in the browser. |
-| **Docs** (this file, concept notes, handoff notes) | **AI, on request** | Drafted by the AI when I ask, then read and corrected by me. |
+| **Concept notes** (`docs/notes/E4.md` onwards) | **Me, on paper; AI transcribes** | I write each concept out by hand ("deep-reading", see below). The AI turns photos of my pages into Markdown without changing or adding content, and lists any mistakes it notices separately for me to fix myself. |
+| **Docs** (this file, handoff notes, earlier concept notes `E1`–`E3`) | **AI, on request** | Drafted by the AI when I ask, then read and corrected by me. |
 
 The architecture decisions (stack, data model, scope) are made by me in a separate chat and recorded before any code is written.
+
+### Deep-reading (since 06.12.2026)
+
+From E4 on, after the AI has explained a feature's concept, I copy it out by hand on paper. Writing it myself takes longer than typing a Markdown file, but I learn and remember it much better. The AI then only transcribes the photos of my pages into `docs/notes/`: the content, wording and structure stay mine. Mistakes it notices are not fixed in the note; it lists them for me, and I correct the note myself when I revisit the concept.
 
 ## Files written directly by the AI
 
@@ -29,6 +34,9 @@ Newest first. "Rewritten" means the AI replaced the whole file.
 
 | Date | File | What |
 |---|---|---|
+| 06.12.2026 | `docs/notes/E4.md` | Transcribed from my handwritten E4 notes, incl. E4.2 account numbers (no content changes) |
+| 06.12.2026 | `README.md` | Edited: "How I will work" step 4 mentions handwritten notes |
+| 06.12.2026 | `AI-USAGE.md` | Edited: concept notes row and the "Deep-reading" section |
 | 04.12.2026 | `README.md` | Edited: threat-model row "Compromised or buggy app wipes or rewrites the ledger" (append-only triggers, least-privilege DB role at deployment) |
 | 04.12.2026 | `client/public/favicon.svg` | Rewritten: the Vite default replaced by the Obscura ring from the banner logo (same geometry and colours as `.ring` in `index.css`) |
 | 04.12.2026 | `README.md` | Edited: "Running it" section (prerequisites, first run, dev script commands, manual commands) |
