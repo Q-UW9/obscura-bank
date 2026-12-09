@@ -49,10 +49,23 @@ public sealed class AccountNumberTests
     [InlineData("0000000000000", "0000000000000")]
     [InlineData("0000-1111-1111-M", "000011111111M")]
     [InlineData("oooo-iiii-llll-m", "000011111111M")] // lowercase + Crockford substitutions
+    [InlineData("0000 1111 1111 M", "000011111111M")]
+    [InlineData("0000\t1111\t1111\tM", "000011111111M")]
+    [InlineData("0000\u00A01111\u00A01111\u00A0M", "000011111111M")] // non-breaking spaces
+    [InlineData("  0000-1111-1111-M  ", "000011111111M")]
     public void TryNormalize_KnownVectors(string input, string expected)
     {
         Assert.True(AccountNumber.TryNormalize(input, out var canonical));
         Assert.Equal(expected, canonical);
+    }
+
+    // Raw pre-check - 64 characters are still read, 65 are rejected before any work
+    // The 65-character input would be VALID without the pre-check: only the limit catches it
+    [Fact]
+    public void TryNormalize_RawLengthLimit_Is64()
+    {
+        Assert.True(AccountNumber.TryNormalize("000011111111M".PadRight(64), out _));
+        Assert.False(AccountNumber.TryNormalize("000011111111M".PadRight(65), out _));
     }
 
     // Attack-ish: typo -> money to the wrong place
@@ -92,6 +105,14 @@ public sealed class AccountNumberTests
         }
     }
 
+    // Ignoring spaces does not weaken the check character
+    [Fact]
+    public void TryNormalize_TypoWithSpaces_IsStillRejected()
+    {
+        Assert.False(AccountNumber.TryNormalize("0000 1111 1111 N", out _)); // check character is M
+        Assert.False(AccountNumber.TryNormalize("0000 1112 1111 M", out _)); // one data character changed
+    }
+
     // Documents the blind spot instead of hiding it
     // 00000000000Z and 0000000000Z0 both sum to 31 -> same check character '1'
     [Fact]
@@ -107,9 +128,13 @@ public sealed class AccountNumberTests
     [InlineData("0000-0000-0000")]          // check character missing
     [InlineData("0000-0000-0000-00")]       // one too many
     [InlineData("UUUU-UUUU-UUUU-U")]        // U isn't in the alphabet
-    [InlineData("0000 0000 0000 0")]        // spaces aren't ignored
-    [InlineData("0000-0000-0000-0\n")]      // control character
-    [InlineData("--------------------------------0000000000000")] // too long before any work
+    // [InlineData("0000 0000 0000 0")]        // spaces aren't ignored
+    // -> Removed because spaces are ignored now
+    // [InlineData("0000-0000-0000-0\n")]      // control character
+    // -> Removed because \n is whitespace now, so the format above is valid
+    // [InlineData("--------------------------------0000000000000")] // too long before any work
+    // -> Removed because the long dash row - 45 characters is under 64 now and dashes are ignored, so this is also valid
+    [InlineData("0000-0000-0000-0\0")]      // a control character is NOT whitespace
     public void TryNormalize_RejectsMalformedInput(string? input)
     {
         Assert.False(AccountNumber.TryNormalize(input, out var canonical));

@@ -1,5 +1,6 @@
 using Dapper;
 using Npgsql;
+using Obscura.Api.Accounts;
 using Obscura.Api.Tests.Infrastructure;
 
 namespace Obscura.Api.Tests.Accounts;
@@ -52,9 +53,10 @@ public sealed class LedgerIntegrityTests : IAsyncLifetime
         await using var conn = await _db.DataSource.OpenConnectionAsync();
         var userId = await conn.ExecuteScalarAsync<long>(
             "INSERT INTO users (email, password_hash) VALUES ('alice@example.com', 'not-a-hash') RETURNING id");
+        // User accounts must have a number now (0006 CHECK)
         return await conn.ExecuteScalarAsync<long>(
-            "INSERT INTO accounts (user_id, kind) VALUES (@userId, 'user') RETURNING id",
-            new { userId });
+            "INSERT INTO accounts (user_id, kind, number) VALUES (@userId, 'user', @number) RETURNING id",
+            new { userId, number = AccountNumber.Generate() });
     }
 
     // Attack = rewriting history

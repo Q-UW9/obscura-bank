@@ -1,5 +1,6 @@
 using Dapper;
 using Npgsql;
+using Obscura.Api.Accounts;
 
 namespace Obscura.Api.Data;
 
@@ -15,18 +16,47 @@ public sealed class UserRepository
 {
     private const string EmailUniqueConstraint = "users_email_unique";
 
-    private readonly NpgsqlDataSource _db;
+    // public - DevelopmentSeed retries the same way
+    public const string AccountNumberUniqueConstraint = "accounts_number_unique";
+    // 60 random bits: a collision is practically never
+    // Three in a row means something is broken -> let it throw (500, logged)
+    public const int MaxNumberAttempts = 3;
 
-    public UserRepository(NpgsqlDataSource db)
+    private readonly NpgsqlDataSource _db;
+    // Where account numbers come from - AccountNumber.Generate or fake in tests
+    private readonly Func<string> _generateNumber;
+
+    // Optional generator
+    // The DI container passes the default (null) for it, tests pass a fake
+    public UserRepository(NpgsqlDataSource db, Func<string>? generateNumber = null)
     {
         _db = db;
+        _generateNumber = generateNumber ?? AccountNumber.Generate;
     }
 
     // Insert a user AND their account in one transaction: both or neither
-    // There is never a user without an account
     // Returns the new user id OR null when the email is already taken
-    // The unique constraint decides, not a SELECT beforehand
+    // Retries the whole transaction or an account-number collision
     public async Task<long?> CreateAsync(string email, string passwordHash)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                return await TryCreateOnceAsync(email, passwordHash);
+            }
+            catch (PostgresException e) when (e.SqlState == PostgresErrorCodes.UniqueViolation
+                && e.ConstraintName == AccountNumberUniqueConstraint
+                && attempt < MaxNumberAttempts)
+            {
+                // The error aborted the transaction - it was rolled back, user included
+                // Start again with a fresh number
+            }
+        }
+    }
+
+    // The old body of CreateAsync, one attempt
+    private async Task<long?> TryCreateOnceAsync(string email, string passwordHash)
     {
         await using var conn = await _db.OpenConnectionAsync();
         // everything below runs in one transaction; without CommitAsync it is rolled
@@ -39,10 +69,10 @@ public sealed class UserRepository
                 new { email, passwordHash },
                 transaction: tx);
 
-            // The user's account in the same transaction
+            // CHANGED: the account gets its public number in the same transaction
             await conn.ExecuteAsync(
-                "INSERT INTO accounts (user_id, kind) VALUES (@userId, 'user')",
-                new { userId },
+                "INSERT INTO accounts (user_id, kind, number) VALUES (@userId, 'user', @number)",
+                new { userId, number = _generateNumber() },
                 transaction: tx);
 
             await tx.CommitAsync();

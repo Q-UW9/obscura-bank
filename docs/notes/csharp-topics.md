@@ -74,6 +74,8 @@ One line per topic, for revision. Where each one first came up is in brackets.
 - **`const` vs `static readonly`:** `const` is compile-time and copied into calling assemblies (changing a public one needs their recompile); `static readonly` is set once at runtime and can hold any object. [AccountNumber]
 - **`StringBuilder`:** a mutable buffer for building strings in a loop; `+=` on an immutable `string` creates a new string each time. [AccountNumber]
 - **Tuple patterns:** `(a, b) is ('0', 'Z') or ('Z', '0')` matches a tuple against constant tuples. [AccountNumberTests]
+- **Closures capture variables, not values:** `() => { calls++; return x; }` can change a captured local (Java requires captured locals to be effectively final). [UserRepositoryTests]
+- **Optional delegate parameter for testability:** `Func<string>? generate = null` + `generate ?? AccountNumber.Generate` (method group); the DI container uses the default for parameters it can't resolve. [UserRepository]
 - **Interpolated raw strings `$$"""…{{x}}…"""`:** raw string literals need no escaping; the number of `$` sets how many braces mark a hole, so JSON braces stay literal. Java text blocks don't interpolate. [AccountEndpointTests]
 - **Explicit numeric casts lose precision silently:** `(long)(double)x` compiles without warning and rounds above 2^53; a cast is a promise, not a check. [AccountEndpointTests]
 - **CPU-bound vs I/O-bound:** `async` helps while *waiting* (DB, network), not while *computing*, so Argon2id is called synchronously. [PasswordHasher]

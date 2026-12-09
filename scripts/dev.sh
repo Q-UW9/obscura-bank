@@ -27,6 +27,7 @@ Usage: obscura <command> [options]
   status                   DB, API, Vite and the health check through the proxy
   logs api|web             follow a log file (after run --bg)
   db shell [--test]        psql into obscura (--test: obscura_test)
+  db reset                 wipe the dev database obscura (asks first; the next API start rebuilds it)
   test [--filter <expr>]   dotnet test (starts the DB first)
 EOF
 }
@@ -100,7 +101,8 @@ cmd_db() {
 
   case "$sub" in
     shell) db_shell "$@" ;;
-    *) die "usage: obscura db shell [--test]" ;;
+    reset) db_reset "$@" ;;
+    *) die "usage: obscura db shell [--test] | obscura db reset" ;;
   esac
 }
 
@@ -116,6 +118,37 @@ db_shell() {
 
   db_up
   exec docker exec -it "$DB_CONTAINER" psql -U "$DB_USER" -d "$db"
+}
+
+# obscura db reset: drop and recreate the dev database obscura - data AND schema
+# The next API start runs every migration and the seed again
+# obscura_test is never touched: every test run rebuilds it anyway
+db_reset() {
+  [ $# -eq 0 ] || die "usage: obscura db reset"
+
+  # A running API holds pooled connections and ran its migrations at startup
+  # It has to restart after a reset anyway -> refuse instead of pulling the DB from under it
+  local pid
+  pid="$(port_pid "$API_PORT")"
+  [ -z "$pid" ] || die "the API is running (PID $pid) - stop it first (obscura stop, or Ctrl+C in its tab)"
+
+  # Wipes data -> ask, name what goes, default N
+  local answer=""
+  read -r -p "Delete ALL data in the dev database 'obscura' (users, accounts, ledger, sessions)? obscura_test is not touched. [y/N] " answer || true
+  case "$answer" in
+    y | Y) ;;
+    *) die "reset cancelled - nothing deleted" ;;
+  esac
+
+  db_up
+  # Connected to the maintenance db "postgres": a database cannot be dropped while you are connected to it
+  # WITH (FORCE) ends leftover connections, e.g. an open db shell (PostgreSQL 13+)
+  # Two -c = two separate commands: DROP DATABASE cannot run inside a transaction block
+  docker exec "$DB_CONTAINER" psql -U "$DB_USER" -d postgres -v ON_ERROR_STOP=1 \
+    -c 'DROP DATABASE IF EXISTS obscura WITH (FORCE)' \
+    -c 'CREATE DATABASE obscura'
+
+  echo "dev database reset - start the API to run the migrations and the seed (obscura run)"
 }
 
 # Starts a command in the background, in its own process group

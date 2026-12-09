@@ -34,6 +34,8 @@ Newest first. "Rewritten" means the AI replaced the whole file.
 
 | Date | File | What |
 |---|---|---|
+| 09.12.2026 | `client/src/index.css` | Edited: `.facts dd.with-action` (value with an inline button) and `.btn.small` (compact button), for the account number's Copy button |
+| 09.12.2026 | `docs/notes/E4.md` | Appended E4.3 (account numbers in code & schema), transcribed from my handwritten notes (no content changes) |
 | 06.12.2026 | `docs/notes/E4.md` | Transcribed from my handwritten E4 notes, incl. E4.2 account numbers (no content changes) |
 | 06.12.2026 | `README.md` | Edited: "How I will work" step 4 mentions handwritten notes |
 | 06.12.2026 | `AI-USAGE.md` | Edited: concept notes row and the "Deep-reading" section |

@@ -1,5 +1,6 @@
 using Dapper;
 using Npgsql;
+using Obscura.Api.Accounts;
 using Obscura.Api.Security;
 
 namespace Obscura.Api.Data;
@@ -29,8 +30,22 @@ public static class DevelopmentSeed
     {
         foreach (var (email, piconero) in DemoUsers)
         {
-            if (await TrySeedUserAsync(db, hasher, time, email, piconero))
-                logger.LogInformation("Seeded demo user {Email} with {Piconero} piconero", email, piconero);
+            // Same collision retry as registration
+            for (var attempt = 1; ; attempt++)
+            {
+                try
+                {
+                    if (await TrySeedUserAsync(db, hasher, time, email, piconero))
+                        logger.LogInformation("Seeded demo user {Email} with {Piconero} piconero", email, piconero);
+                    break;
+                }
+                catch (PostgresException e) when (e.SqlState == PostgresErrorCodes.UniqueViolation
+                    && e.ConstraintName == UserRepository.AccountNumberUniqueConstraint
+                    && attempt < UserRepository.MaxNumberAttempts)
+                {
+                    // Rolled back (user, account and funds) -> again with a fresh number
+                }
+            }
         }
     }
 
@@ -56,9 +71,10 @@ public static class DevelopmentSeed
         if (userId is null)
             return false; // tx is disposed without commit -> nothing written
 
+        // The account gets its public number
         var accountId = await conn.ExecuteScalarAsync<long>(
-            "INSERT INTO accounts (user_id, kind) VALUES (@userId, 'user') RETURNING id",
-            new { userId },
+            "INSERT INTO accounts (user_id, kind, number) VALUES (@userId, 'user', @number) RETURNING id",
+            new { userId, number = AccountNumber.Generate() },
             transaction: tx);
 
         var transferId = await conn.ExecuteScalarAsync<long>(

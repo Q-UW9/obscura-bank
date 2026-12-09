@@ -425,6 +425,19 @@ p {
   font-weight: bold;
   overflow-wrap: anywhere;
 }
+/* Value with an inline action, e.g. the account number + Copy */
+.facts dd.with-action {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Compact button for inline actions next to a value */
+.btn.small {
+  padding: 2px 8px;
+  font-size: 9.5px;
+}
 
 /* Status text on the dark shell (loading screens) */
 .status {

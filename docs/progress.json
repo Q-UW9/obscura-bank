@@ -97,7 +97,7 @@
       "name": "Transfers with a double-entry ledger",
       "steps": {
         "concept": "done",
-        "note": "doing",
+        "note": "done",
         "code": "doing",
         "test": "todo"
       },
@@ -491,13 +491,25 @@
       "text": "Concept notes from E4 on: written by hand (deep-reading), transcribed to docs/notes without content changes; the note step is done once the author has checked the transcription",
       "date": "2026-12-06",
       "by": "claude"
+    },
+    {
+      "text": "0006_account_numbers: no backfill; the migration refuses to run when user accounts exist (dev DB reset once). Format CHECK stores only the canonical 13 characters; the check-character algorithm lives in C# only. Account-number input ignores dashes and any whitespace; raw input over 64 characters is rejected first.",
+      "date": "2026-12-07",
+      "by": "claude",
+      "feature": "E4"
+    },
+    {
+      "text": "The instructor approved the C# / ASP.NET Core API stack.",
+      "date": "2026-12-09",
+      "by": "claude"
     }
   ],
   "open": [
     {
       "text": "Instructor approval of the C# API stack",
       "date": "2026-11-17",
-      "by": "claude"
+      "by": "claude",
+      "closed": "2026-12-09"
     },
     {
       "text": "Trial week verdict: keep C# or fall back to Express",

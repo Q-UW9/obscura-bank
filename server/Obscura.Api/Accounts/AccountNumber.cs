@@ -18,7 +18,7 @@ public static class AccountNumber
 
     // Longer input can't be a number, even with dashes
     // Rejected before any work, like the raw password pre-check
-    private const int MaxInputLength = 32;
+    private const int MaxInputLength = 64;
 
     public static string Generate()
     {
@@ -42,9 +42,12 @@ public static class AccountNumber
         var sb = new StringBuilder(Length);
         foreach (var raw in input)
         {
+            // Grouping only - dashes and ANY whitespace
+            // (spaces, tabs, non-breaking spaces that copy-paste from web pages brings along)
+            if (raw == '-' || char.IsWhiteSpace(raw))
+                continue;
+
             var c = char.ToUpperInvariant(raw);
-            if (c == '-')
-                continue; // grouping only
 
             // Crockford decoding: the characters people confuse map back
             c = c switch

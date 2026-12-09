@@ -28,3 +28,23 @@ export function formatXmr(piconero: bigint): string {
 
   return `${sign}${whole.toLocaleString('en-US')}.${fraction} XMR-t`
 }
+
+// NEW (E4)
+// What the user types in XMR-t -> integer piconero, for the API
+// "1.5" -> 1500000000000n
+// null = not a valid amount (shown as a field error, never sent)
+// Works on the text: split at the dot, pad to 12 decimals, BigInt arithmetic
+// parseFloat("10000.000000000001") * 1e12 would give ...002 - one piconero off
+export function parseXmrInput(input: string): bigint | null {
+  // Whole part, optionally a dot and 1 to 12 decimals
+  // No sign, no exponent, no thousands separator, no comma as decimal point:
+  // anything ambiguous is rejected instead of guessed
+  const match = /^(\d+)(?:\.(\d{1,12}))?$/.exec(input.trim())
+  if (!match) return null
+
+  const [, whole, fraction = ''] = match
+  const piconero = BigInt(whole) * PICONERO_PER_XMR + BigInt(fraction.padEnd(12, '0'))
+
+  // 0 and 0.000 are well-formed but not an amount
+  return piconero >= 1n ? piconero : null
+}
