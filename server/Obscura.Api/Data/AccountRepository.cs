@@ -3,6 +3,10 @@ using Npgsql;
 
 namespace Obscura.Api.Data;
 
+// What GET /api/account shows
+// The public number and the derived balance
+public sealed record AccountSummary(string Number, long Balance);
+
 // Read side of the money model (E3)
 // Balances are derived from the ledger, never stored
 public sealed class AccountRepository
@@ -14,15 +18,12 @@ public sealed class AccountRepository
         _db = db;
     }
 
-    // Balance of a user's account in integer piconero
-    // null only if the user has no account at all
-    // - never expected, see the endpoint
-    public async Task<long?> FindBalanceAsync(long userId)
+    public async Task<AccountSummary?> FindSummaryAsync(long userId)
     {
         await using var conn = await _db.OpenConnectionAsync();
-        return await conn.QuerySingleOrDefaultAsync<long?>(
+        return await conn.QuerySingleOrDefaultAsync<AccountSummary>(
             """
-            SELECT COALESCE(SUM(e.amount), 0)::bigint
+            SELECT a.number, COALESCE(SUM(e.amount), 0)::bigint AS balance
             FROM accounts a
             LEFT JOIN ledger_entries e ON e.account_id = a.id
             WHERE a.user_id = @userId

@@ -28,7 +28,8 @@ Usage: obscura <command> [options]
   logs api|web             follow a log file (after run --bg)
   db shell [--test]        psql into obscura (--test: obscura_test)
   db reset                 wipe the dev database obscura (asks first; the next API start rebuilds it)
-  test [--filter <expr>]   dotnet test (starts the DB first)
+  test [--server|--client] [--filter <expr>]
+                           dotnet test (starts the DB) + client lint and tsc -b; both by default
 EOF
 }
 
@@ -337,23 +338,71 @@ cmd_logs() {
   exec tail -n 50 -F "$log"
 }
 
-# obscura test [--filter <expr>]: DB up, then dotnet test for the whole solution
+# Runs one step of `obscura test` from a folder, records "name: ok/FAILED" for the summary
+# Never stops the script: the next step still runs
+# results / failed are the caller's locals (bash scoping is dynamic)
+step() {
+  local name="$1" dir="$2"
+  shift 2
+
+  echo "== $name"
+  if (cd "$dir" && "$@"); then
+    results+=("$name: ok")
+  else
+    results+=("$name: FAILED")
+    failed=1
+  fi
+}
+
+# obscura test [--server|--client] [--filter <expr>]
+# No flag: both sides - server = dotnet test (DB up), client = lint + tsc -b
+# --filter only selects xUnit tests, so it implies --server
 cmd_test() {
-  local usage="usage: obscura test [--filter <expr>]"
+  local usage="usage: obscura test [--server|--client] [--filter <expr>]"
+  local server=0 client=0
   local args=()
 
-  case "${1:-}" in
-    "") ;;
-    --filter)
-      [ $# -eq 2 ] || die "$usage"
-      args=(--filter "$2")
-      ;;
-    *) die "$usage" ;;
-  esac
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --server) server=1 ;;
+      --client) client=1 ;;
+      --filter)
+        [ $# -ge 2 ] || die "$usage"
+        args=(--filter "$2")
+        server=1
+        # The value is consumed too
+        shift
+        ;;
+      *) die "$usage" ;;
+    esac
+    shift
+  done
 
-  db_up
-  cd "$ROOT/server"
-  exec dotnet test "${args[@]}"
+  if [ ${#args[@]} -gt 0 ] && [ "$client" -eq 1 ]; then
+    die "--filter only applies to the server tests"
+  fi
+
+  # Neither flag: everything
+  if [ "$server" -eq 0 ] && [ "$client" -eq 0 ]; then
+    server=1
+    client=1
+  fi
+
+  local results=()
+  local failed=0
+
+  if [ "$server" -eq 1 ]; then
+    db_up
+    step "server tests" "$ROOT/server" dotnet test "${args[@]}"
+  fi
+  if [ "$client" -eq 1 ]; then
+    step "client lint" "$ROOT/client" npm run lint
+    step "client types" "$ROOT/client" npx tsc -b
+  fi
+
+  echo
+  printf '%s\n' "${results[@]}"
+  return "$failed"
 }
 
 main() {

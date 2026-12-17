@@ -6,9 +6,10 @@ using Obscura.Api.Sessions;
 namespace Obscura.Api.Accounts;
 
 // JSON of GET /api/account
+// Number is the canonical 13 characters, which the client groups for display
 // The balance as a string of integer piconero
 // JS numbers are exactly only up to 2^53
-public sealed record AccountResponse(string Balance);
+public sealed record AccountResponse(string Number, string Balance);
 
 public static class AccountEndpoints
 {
@@ -23,11 +24,11 @@ public static class AccountEndpoints
 
     private static async Task<IResult> GetAccountAsync(ClaimsPrincipal user, AccountRepository accounts)
     {
-        // Every user has an account (created with the user, 0004 backfill)
-        // If not, that is a bug: 500, logged
-        var balance = await accounts.FindBalanceAsync(user.GetUserId())
+        var account = await accounts.FindSummaryAsync(user.GetUserId())
             ?? throw new InvalidOperationException("Logged-in user has no account.");
 
-        return Results.Ok(new AccountResponse(balance.ToString(CultureInfo.InvariantCulture)));
+        return Results.Ok(new AccountResponse(
+            account.Number,
+            account.Balance.ToString(CultureInfo.InvariantCulture)));
     }
 }

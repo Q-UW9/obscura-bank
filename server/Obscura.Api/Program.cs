@@ -33,6 +33,10 @@ builder.Services.AddSingleton<UserRepository>();
 // Stateless, so a singleton like UserRepository
 builder.Services.AddSingleton<AccountRepository>();
 
+// The transfer write side
+// Stateless apart from the shared data source and clock
+builder.Services.AddSingleton<TransferRepository>();
+
 // The app's clock. Tests replace it with a FakeTimeProvider to move time forward.
 builder.Services.AddSingleton(TimeProvider.System);
 
@@ -105,6 +109,8 @@ app.MapGet("/api/health/db", async (NpgsqlDataSource db) =>
 app.MapAuthEndpoints();
 // GET /api/account
 app.MapAccountEndpoints();
+// POST /api/transfers
+app.MapTransferEndpoints();
 
 // ARCHIVED
 // Two dev-only endpoints that verified, before any session code existed, that

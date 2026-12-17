@@ -39,6 +39,15 @@ public static class TestLedger
         await tx.CommitAsync();
     }
 
+    // The stored canonical account number of a user
+    public static async Task<string> AccountNumberOfAsync(this NpgsqlDataSource db, string email)
+    {
+        await using var conn = await db.OpenConnectionAsync();
+        return await conn.QuerySingleAsync<string>(
+            "SELECT a.number FROM accounts a JOIN users u ON u.id = a.user_id WHERE u.email = @email",
+            new { email });
+    }
+
     // Issue by email, returning the account id (handy for IDOR attempts)
     public static async Task<long> IssueToAsync(this NpgsqlDataSource db, string email, long amount)
     {

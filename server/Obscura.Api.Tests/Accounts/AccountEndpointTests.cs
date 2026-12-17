@@ -35,7 +35,7 @@ public sealed class AccountEndpointTests : IAsyncLifetime
     {
         var token = await _client.RegisterAndLoginAsync("alice@example.com");
 
-        await AssertBalanceAsync(token, "0");
+        await AssertAccountAsync(token, "alice@example.com", "0");
     }
 
     // Attack = IDOR
@@ -49,12 +49,11 @@ public sealed class AccountEndpointTests : IAsyncLifetime
         await _db.DataSource.IssueToAsync("alice@example.com", 5);
         var bobAccountId = await _db.DataSource.IssueToAsync("bob@example.com", 7);
 
-        await AssertBalanceAsync(alice, "5");
-        await AssertBalanceAsync(bob, "7");
+        await AssertAccountAsync(alice, "alice@example.com", "5");
+        await AssertAccountAsync(bob, "bob@example.com", "7");
 
         // The endpoint reads no id from the request, so this is just noise
-        var smuggled = await GetAccountAsync(alice, $"?accountId={bobAccountId}&userId=2");
-        Assert.Equal("""{"balance":"5"}""", await smuggled.Content.ReadAsStringAsync());
+        await AssertAccountAsync(alice, "alice@example.com", "5", $"?accountId={bobAccountId}&userId=2");
     }
 
     // Attack = silent rounding
@@ -70,17 +69,20 @@ public sealed class AccountEndpointTests : IAsyncLifetime
         var token = await _client.RegisterAndLoginAsync("carol@example.com");
         await _db.DataSource.IssueToAsync("carol@example.com", amount);
 
-        await AssertBalanceAsync(token, "10000000000000001");
+        await AssertAccountAsync(token, "carol@example.com", "10000000000000001");
     }
 
-    // The exact raw body: proves the balance is a JSON string
-    // and that nothing else (account id, user id) leaks into the response
-    private async Task AssertBalanceAsync(string token, string expected)
+    // The exact raw body:
+    // The caller's OWN number, the balance as a JSON string
+    private async Task AssertAccountAsync(string token, string email, string expectedBalance, string query = "")
     {
-        var response = await GetAccountAsync(token);
+        var number = await _db.DataSource.AccountNumberOfAsync(email);
+        var response = await GetAccountAsync(token, query);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal($$"""{"balance":"{{expected}}"}""", await response.Content.ReadAsStringAsync());
+        Assert.Equal(
+            $$"""{"number":"{{number}}","balance":"{{expectedBalance}}"}""",
+            await response.Content.ReadAsStringAsync());
     }
 
     private Task<HttpResponseMessage> GetAccountAsync(string? token, string query = "") =>
