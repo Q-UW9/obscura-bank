@@ -1,9 +1,10 @@
 import { Navigate, Route, Routes } from 'react-router'
 import { RequireAuth } from './auth/RequireAuth'
-import { Layout } from './components/Layout'
 import { HomePage } from './pages/HomePage'
+import { Layout } from './components/Layout'
 import { LoginPage } from './pages/LoginPage'
 import { RegisterPage } from './pages/RegisterPage'
+import { TransferPage } from './pages/TransferPage'
 
 // All client routes - the server only knows /api/*
 // Layout wraps every page (pathless route = no URL part of its own)
@@ -17,6 +18,7 @@ function App() {
         <Route path="/register" element={<RegisterPage />} />
         <Route element={<RequireAuth />}>
           <Route path="/" element={<HomePage />} />
+          <Route path="/transfer" element={<TransferPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

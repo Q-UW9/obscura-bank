@@ -2,7 +2,7 @@
   "version": 1,
   "projectStart": "2026-11-16",
   "phase": "Tier 1 (C# confirmed)",
-  "focus": "E4",
+  "focus": "E5",
   "milestones": [
     {
       "text": "Project proposal (MANIFESTO, README)",
@@ -39,6 +39,10 @@
     {
       "text": "E3 schema applied: 0004 accounts (treasury + backfill) and 0005 ledger (deferred sum-to-zero trigger, append-only triggers)",
       "date": "2026-11-24"
+    },
+    {
+      "text": "E4 accepted: transfers with account numbers, row locks in id order, attack tests",
+      "date": "2026-12-22"
     }
   ],
   "features": [
@@ -98,13 +102,14 @@
       "steps": {
         "concept": "done",
         "note": "done",
-        "code": "doing",
-        "test": "todo"
+        "code": "done",
+        "test": "done"
       },
       "by": {
         "concept": "claude",
         "note": "claude",
-        "code": "claude"
+        "code": "claude",
+        "test": "claude"
       }
     },
     {
@@ -502,6 +507,18 @@
       "text": "The instructor approved the C# / ASP.NET Core API stack.",
       "date": "2026-12-09",
       "by": "claude"
+    },
+    {
+      "text": "History: GET /api/account/history, keyset pagination by ledger entry id (limit 1-100, default 20), filters from/to (from inclusive), direction, min/max; incoming rows never show the sender's number; no new migration",
+      "date": "2026-12-22",
+      "by": "claude",
+      "feature": "E5"
+    },
+    {
+      "text": "Network error on a transfer is an accepted risk until B4; the client says the transfer may or may not have gone through",
+      "date": "2026-12-22",
+      "by": "claude",
+      "feature": "E4"
     }
   ],
   "open": [

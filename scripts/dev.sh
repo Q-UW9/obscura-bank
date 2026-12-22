@@ -10,6 +10,9 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # State for run --bg: logs and PIDs (git-ignored)
 STATE="$ROOT/.dev"
 
+# Dev logins for obscura users: email<TAB>password per line (git-ignored, inside .dev/)
+USERS_FILE="$STATE/users.tsv"
+
 # Ports: API from launchSettings.json, web from vite.config.ts
 API_PORT=5203
 WEB_PORT=5173
@@ -30,6 +33,7 @@ Usage: obscura <command> [options]
   db reset                 wipe the dev database obscura (asks first; the next API start rebuilds it)
   test [--server|--client] [--filter <expr>]
                            dotnet test (starts the DB) + client lint and tsc -b; both by default
+  users                    pick a dev user: copies email, then password (.dev/users.tsv)
 EOF
 }
 
@@ -405,6 +409,50 @@ cmd_test() {
   return "$failed"
 }
 
+# Text -> system clipboard (Ctrl+V), not the middle-click selection
+clip() {
+  printf '%s' "$1" | xclip -selection clipboard
+}
+
+# obscura users: pick a dev user, then email and password go to the clipboard one after the other
+# The password is never printed - nothing in the scrollback
+cmd_users() {
+  [ $# -eq 0 ] || die "usage: obscura users"
+  command -v xclip >/dev/null || die "xclip not found (sudo apt install xclip)"
+  [ -f "$USERS_FILE" ] || die "no $USERS_FILE - one line per user: email<TAB>password"
+
+  # Two parallel arrays: index i = one user
+  local emails=() passwords=()
+  local email password
+  while IFS=$'\t' read -r email password; do
+    # Skip empty lines and # comments
+    case "$email" in "" | \#*) continue ;; esac
+    emails+=("$email")
+    passwords+=("$password")
+  done <"$USERS_FILE"
+  [ ${#emails[@]} -gt 0 ] || die "$USERS_FILE has no users"
+
+  # select prints a numbered menu and asks with PS3
+  # Ctrl+D ends it with choice empty
+  local PS3="User (number, Ctrl+D to cancel): "
+  local choice=""
+  select choice in "${emails[@]}"; do
+    [ -n "$choice" ] && break
+    echo "pick a number from the list"
+  done
+  [ -n "$choice" ] || die "cancelled"
+
+  # REPLY = the number typed (1-based), arrays are 0-based
+  local i=$((REPLY - 1))
+
+  clip "${emails[$i]}"
+  read -r -p "1/2 email copied - paste it, then press Enter for the password " _ || true
+  clip "${passwords[$i]}"
+  read -r -p "2/2 password copied - paste it, then press Enter to clear the clipboard " _ || true
+  clip ""
+  echo "clipboard cleared"
+}
+
 main() {
   local cmd="${1:-}"
   # Drop the command name: "$@" is now only its arguments
@@ -416,6 +464,7 @@ main() {
     status) cmd_status "$@" ;;
     logs)   cmd_logs "$@" ;;
     db)     cmd_db "$@" ;;
+    users)  cmd_users "$@" ;;
     test)   cmd_test "$@" ;;
     help | -h | --help | "") usage ;;
     *) usage >&2; die "unknown command: $cmd" ;;

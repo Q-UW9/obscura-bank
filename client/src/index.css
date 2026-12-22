@@ -400,6 +400,14 @@ p {
 .strip.error strong {
   color: var(--danger);
 }
+/* .strip.ok = success, e.g. a completed transfer */
+.strip.ok {
+  background: linear-gradient(180deg, #eefaf1, #d3eedb);
+  border-color: var(--ok-hi);
+}
+.strip.ok strong {
+  color: var(--ok);
+}
 
 /* "» more" link marker */
 .more::before {

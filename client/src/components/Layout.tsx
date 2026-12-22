@@ -42,7 +42,10 @@ export function Layout() {
         {/* Empty until GET /api/me answered - no flash of the wrong links */}
         {/* Also empty when the server is unreachable (we don't know who is logged in) */}
         {!loading && !serverError && (user
-          ? <NavLink to="/" end>Home</NavLink>
+          ? <>
+              <NavLink to="/" end>Home</NavLink>
+              <NavLink to="/transfer">Send money</NavLink>
+            </>
           : <>
               <NavLink to="/login">Log in</NavLink>
               <NavLink to="/register">Register</NavLink>
