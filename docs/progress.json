@@ -117,10 +117,14 @@
       "tier": 1,
       "name": "Transaction history",
       "steps": {
-        "concept": "todo",
+        "concept": "done",
         "note": "todo",
-        "code": "todo",
+        "code": "doing",
         "test": "todo"
+      },
+      "by": {
+        "concept": "claude",
+        "code": "claude"
       }
     },
     {
@@ -519,6 +523,12 @@
       "date": "2026-12-22",
       "by": "claude",
       "feature": "E4"
+    },
+    {
+      "text": "EXPLAIN study: no date index and no schema change; expensive history filters are a shared-resource cost, mitigated in B2 by rate limiting and a statement timeout on the history query",
+      "date": "2026-12-23",
+      "by": "claude",
+      "feature": "E5"
     }
   ],
   "open": [

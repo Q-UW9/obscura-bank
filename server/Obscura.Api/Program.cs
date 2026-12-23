@@ -4,6 +4,7 @@ using Npgsql;
 using Obscura.Api.Accounts;
 using Obscura.Api.Auth;
 using Obscura.Api.Data;
+using Obscura.Api.History;
 using Obscura.Api.Security;
 using Obscura.Api.Sessions;
 using Obscura.Api.Transfers;
@@ -17,25 +18,28 @@ var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("Obscura")
     ?? throw new InvalidOperationException("Missing connection string 'Obscura'.");
 
+//      SINGLETONS
+
 // One data source for the whole app: it owns the connection pool so it is a singleton
 builder.Services.AddSingleton(NpgsqlDataSource.Create(connectionString));
-
 // Password hashing - both singletons: immutable / stateless, so safe to share between requests
 // The container builds PasswordHasher itself and injects Argon2Parameters into its constructor.
 builder.Services.AddSingleton(Argon2Parameters.Default);
 builder.Services.AddSingleton<PasswordHasher>();
 
+//  REPOSITORIES
+
 // All SQL for users, stateless
 // It opens a pooled connection per call, so a singleton is safe
 builder.Services.AddSingleton<UserRepository>();
-
 // Read side of the ledger (balances)
 // Stateless, so a singleton like UserRepository
 builder.Services.AddSingleton<AccountRepository>();
-
 // The transfer write side
 // Stateless apart from the shared data source and clock
 builder.Services.AddSingleton<TransferRepository>();
+// Read side of the history, stateless like the others
+builder.Services.AddSingleton<HistoryRepository>();
 
 // The app's clock. Tests replace it with a FakeTimeProvider to move time forward.
 builder.Services.AddSingleton(TimeProvider.System);
@@ -105,10 +109,14 @@ app.MapGet("/api/health/db", async (NpgsqlDataSource db) =>
     return Results.Ok(new { status = "ok", database = name });
 });
 
+//  ENDPOINTS
+
 // POST /api/auth/register
 app.MapAuthEndpoints();
 // GET /api/account
 app.MapAccountEndpoints();
+// GET /api/account/history
+app.MapHistoryEndpoints();
 // POST /api/transfers
 app.MapTransferEndpoints();
 

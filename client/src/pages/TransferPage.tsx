@@ -69,7 +69,10 @@ export function TransferPage() {
         // 403 frozen, 404 no such account, 422 insufficient funds: the server's text as it is
         setError(err.problem.title)
       } else {
-        setError('Could not send the transfer - nothing was sent. Try again.')
+        // No answer from the API (which could mean network or proxy error)
+        // -> we cannot know whether the transfer comitted before the connection broke
+        // "Try again" could send it twice
+        setError('The transfer may or may not have gone through. Check your balance before trying again.')
       }
     } finally {
       setSending(false)

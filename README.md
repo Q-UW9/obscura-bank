@@ -177,6 +177,7 @@ docker compose stop                                         # stop the database,
 | Reading another user's transactions | Ownership checks on every route | E8 |
 | Double spending through concurrent requests | Database transactions with row locks | E4 |
 | Compromised or buggy app wipes or rewrites the ledger | Append-only triggers (row level), least-privilege DB role at deployment | E3, E4 |
+| Expensive history queries (narrow or empty date windows on large accounts) used to load the database | Keyset paging, limit ≤ 100; rate limiting and a per-query statement timeout on `GET /api/account/history` | E5, B2 |
 | Password guessing | Rate limiting, lockout, 2FA | B1, B2 |
 | Cross-site request forgery | SameSite cookies plus CSRF tokens | B3 |
 | Duplicate or replayed transfers | Idempotency keys, step-up confirmation | B4 |

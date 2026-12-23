@@ -14,6 +14,7 @@ Obscura Bank is a Web Technologies course project, and it has two learning goals
 
 | Area | Written by | How |
 |---|---|---|
+| 23.12.2026 | `README.md` | Edited: threat-model row "Expensive history queries" (keyset paging, limit, B2 rate limiting and statement timeout) |
 | C# (`server/`) | Me | The AI explains the concept and proposes code in the chat. I type or paste it myself, reading every line, and the AI reviews what I wrote. |
 | TypeScript / TSX (`client/src/**/*.ts(x)`) | Me | Same as C#. |
 | SQL migrations (`db/migrations/`) | Me | Same as C#. |
