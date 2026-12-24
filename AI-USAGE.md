@@ -14,7 +14,6 @@ Obscura Bank is a Web Technologies course project, and it has two learning goals
 
 | Area | Written by | How |
 |---|---|---|
-| 23.12.2026 | `README.md` | Edited: threat-model row "Expensive history queries" (keyset paging, limit, B2 rate limiting and statement timeout) |
 | C# (`server/`) | Me | The AI explains the concept and proposes code in the chat. I type or paste it myself, reading every line, and the AI reviews what I wrote. |
 | TypeScript / TSX (`client/src/**/*.ts(x)`) | Me | Same as C#. |
 | SQL migrations (`db/migrations/`) | Me | Same as C#. |
@@ -35,6 +34,9 @@ Newest first. "Rewritten" means the AI replaced the whole file.
 
 | Date | File | What |
 |---|---|---|
+| 24.12.2026 | `client/src/index.css` | Edited: `.more.back` variant, a « marker for "Back" links instead of » |
+| 24.12.2026 | `client/src/index.css` | Edited: transaction history (E5): compact filter grid, `select` styling and light form controls, `table.history` (fixed columns, in/out colours, tabular amounts), "Load more" width, skeleton bones with shimmer (off under reduced motion), and the date picker (`.dp-*`: trigger, dark popup, day grid, selection; `.panel:has(.datepicker)` lets the popup out of the panel) |
+| 23.12.2026 | `README.md` | Edited: threat-model row "Expensive history queries" (keyset paging, limit, B2 rate limiting and statement timeout) |
 | 22.12.2026 | `client/src/index.css` | Edited: `.strip.ok` (green success notice) for the transfer form |
 | 09.12.2026 | `client/src/index.css` | Edited: `.facts dd.with-action` (value with an inline button) and `.btn.small` (compact button), for the account number's Copy button |
 | 09.12.2026 | `docs/notes/E4.md` | Appended E4.3 (account numbers in code & schema), transcribed from my handwritten notes (no content changes) |

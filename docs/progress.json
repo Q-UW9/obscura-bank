@@ -118,13 +118,15 @@
       "name": "Transaction history",
       "steps": {
         "concept": "done",
-        "note": "todo",
-        "code": "doing",
-        "test": "todo"
+        "note": "done",
+        "code": "done",
+        "test": "done"
       },
       "by": {
         "concept": "claude",
-        "code": "claude"
+        "code": "claude",
+        "note": "claude",
+        "test": "claude"
       }
     },
     {

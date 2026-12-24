@@ -132,7 +132,7 @@ export function TransferPage() {
           </div>
         )}
 
-        <p className="more"><Link to="/">Back to your account</Link></p>
+        <p className="more back"><Link to="/">Back to your account</Link></p>
       </div>
     </section>
   )

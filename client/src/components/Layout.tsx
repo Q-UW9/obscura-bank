@@ -45,6 +45,7 @@ export function Layout() {
           ? <>
               <NavLink to="/" end>Home</NavLink>
               <NavLink to="/transfer">Send money</NavLink>
+              <NavLink to="/history">History</NavLink>
             </>
           : <>
               <NavLink to="/login">Log in</NavLink>
