@@ -2,7 +2,7 @@
   "version": 1,
   "projectStart": "2026-11-16",
   "phase": "Tier 1 (C# confirmed)",
-  "focus": "E5",
+  "focus": "E6",
   "milestones": [
     {
       "text": "Project proposal (MANIFESTO, README)",
@@ -43,6 +43,14 @@
     {
       "text": "E4 accepted: transfers with account numbers, row locks in id order, attack tests",
       "date": "2026-12-22"
+    },
+    {
+      "text": "E5 accepted: transaction history with keyset paging, filters and EXPLAIN study",
+      "date": "2026-12-24"
+    },
+    {
+      "text": "E5 date picker keyboard-only check passed (Manager's pre-E6 condition)",
+      "date": "2026-12-24"
     }
   ],
   "features": [
@@ -134,10 +142,15 @@
       "tier": 1,
       "name": "Input validation and safe queries",
       "steps": {
-        "concept": "todo",
-        "note": "todo",
-        "code": "todo",
+        "concept": "doing",
+        "note": "doing",
+        "code": "doing",
         "test": "todo"
+      },
+      "by": {
+        "concept": "claude",
+        "note": "claude",
+        "code": "claude"
       }
     },
     {
@@ -531,6 +544,52 @@
       "date": "2026-12-23",
       "by": "claude",
       "feature": "E5"
+    },
+    {
+      "text": "Validation stays hand-written: one validator per endpoint returning a typed valid value, 400 ProblemDetails with field errors, no validation library; a repeated query parameter is a 400 on every endpoint",
+      "date": "2026-12-24",
+      "by": "claude",
+      "feature": "E6"
+    },
+    {
+      "text": "Pushed commits are never rewritten; corrections go in a follow-up commit",
+      "date": "2026-12-24",
+      "by": "claude"
+    },
+    {
+      "text": "Input rules: unknown or duplicate JSON keys, repeated query parameters and two session cookies are rejected; 16 KB body cap (413); non-JSON 415; raw length cap on every string, checked first; control characters rejected in email and recipient; errors never echo input and no payload causes a 500",
+      "date": "2026-12-24",
+      "by": "claude",
+      "feature": "E6"
+    },
+    {
+      "text": "Audit method: inventory of every input in docs/notes/E6-inventory.md, a source-scanning test against SQL built from strings, injection payload tests with data-unchanged checks; red tests are findings, fixed one at a time",
+      "date": "2026-12-24",
+      "by": "claude",
+      "feature": "E6"
+    },
+    {
+      "text": "From E6 on, concept, note and practice run in bursts (deep-read text per section in the author's note style → handwritten note → practice for those sections); rules and deliverables unchanged",
+      "date": "2026-12-24",
+      "by": "claude",
+      "feature": "E6"
+    },
+    {
+      "text": "From E6 on, concept, handwritten note and practice are interleaved in bursts of one or two concept sections instead of one block per feature",
+      "date": "2026-12-24",
+      "by": "claude"
+    },
+    {
+      "text": "One commit per work session; every commit builds and is green except tagged finding tests, which are listed in the inventory; commit messages name the bursts and decisions covered",
+      "date": "2026-12-24",
+      "by": "claude",
+      "feature": "E6"
+    },
+    {
+      "text": "History from/to accept only strict ISO 8601 instants with Z or an offset (finding F11); login answers malformed bodies with the framework 400/413/415 before binding and the generic 401 after; register and login validators return typed valid values",
+      "date": "2026-12-24",
+      "by": "claude",
+      "feature": "E6"
     }
   ],
   "open": [

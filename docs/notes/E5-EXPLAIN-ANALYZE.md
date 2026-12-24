@@ -1,3 +1,48 @@
+# Generator
+
+Run once in `obscura db shell` on the **dev** database (never `obscura_test`), on a freshly seeded DB (`obscura db reset`, then start the API).
+
+Inserts 100,000 transfers of 1 piconero: 50,000 alice → bob and 50,000 carol → bob, two per minute, ending at `now()` (about 34.7 days back). That makes 200,000 ledger entries, about 100,000 of them bob's.
+
+- Every transfer is one `-1` / `+1` pair, so each sums to 0 and the deferred trigger accepts the commit. alice and carol each spend 50,000 piconero of their seed balances, so the ledger invariant holds.
+- It bypasses the API's lock protocol on purpose: one session, nobody else writing.
+- Timestamps are relative to `now()` at run time, and Q4 uses `now()` at query time. Run the plans on the same day as the generator, or Q4's numbers drift.
+- Undo: `obscura db reset`.
+
+```sql
+-- E5 EXPLAIN study: bulk history in the DEV database only
+-- Balanced pairs (the deferred trigger checks them at commit), append-only inserts
+-- Bypasses the API's lock protocol on purpose: single session, nobody else writing
+DO $$
+DECLARE
+    alice bigint := (SELECT a.id FROM accounts a JOIN users u ON u.id = a.user_id WHERE u.email = 'alice@obscura.test');
+    bob   bigint := (SELECT a.id FROM accounts a JOIN users u ON u.id = a.user_id WHERE u.email = 'bob@obscura.test');
+    carol bigint := (SELECT a.id FROM accounts a JOIN users u ON u.id = a.user_id WHERE u.email = 'carol@obscura.test');
+    t bigint;
+BEGIN
+    FOR i IN 1..50000 LOOP
+        INSERT INTO transfers (kind, created_at)
+            VALUES ('transfer', now() - (50000 - i) * interval '1 minute') RETURNING id INTO t;
+        INSERT INTO ledger_entries (transfer_id, account_id, amount) VALUES (t, alice, -1), (t, bob, 1);
+
+        INSERT INTO transfers (kind, created_at)
+            VALUES ('transfer', now() - (50000 - i) * interval '1 minute') RETURNING id INTO t;
+        INSERT INTO ledger_entries (transfer_id, account_id, amount) VALUES (t, carol, -1), (t, bob, 1);
+    END LOOP;
+END $$;
+
+-- Fresh statistics for the planner (it decides by estimates)
+ANALYZE accounts, transfers, ledger_entries;
+```
+
+Count query (result below). B = `bob_account`, cursor C for Q2 = `oldest + 2000`:
+
+```sql
+SELECT a.id AS bob_account, min(e.id) AS oldest, max(e.id) AS newest, count(*) AS entries
+FROM accounts a JOIN users u ON u.id = a.user_id JOIN ledger_entries e ON e.account_id = a.id
+WHERE u.email = 'bob@obscura.test' GROUP BY a.id;
+```
+
 # Test number 1 - 200k ledger entries
 
  bob_account | oldest | newest | entries 

@@ -8,6 +8,10 @@ namespace Obscura.Api.Auth;
 public static class EmailAddress
 {
     public const int MaxLength = 254;
+    // NEW (E6, D5)
+    // Raw cap: checked on the input as received, before Normalize
+    // Generous on purpose - it only stops absurd input cheaply, MaxLength is the real rule
+    public const int MaxRawLength = 512;
 
     public static string Normalize(string email) => email.Trim().ToLowerInvariant();
 

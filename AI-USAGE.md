@@ -19,7 +19,7 @@ Obscura Bank is a Web Technologies course project, and it has two learning goals
 | SQL migrations (`db/migrations/`) | Me | Same as C#. |
 | Setup and config (Docker, `dotnet`, `npm`, `appsettings`, `vite.config.ts`, git) | Me | The AI guides me step by step. I run every command myself. |
 | **CSS** (`client/src/**/*.css`) | **AI, directly** | Written into the files by the AI. I review the result in the browser. |
-| **Concept notes** (`docs/notes/E4.md` onwards) | **Me, on paper; AI transcribes** | I write each concept out by hand ("deep-reading", see below). The AI turns photos of my pages into Markdown without changing or adding content, and lists any mistakes it notices separately for me to fix myself. |
+| **Concept notes** (`docs/notes/E4.md` onwards) | **Me, on paper; AI transcribes** | E4–E5: I write each concept out by hand in my own words. From E6 on: the AI writes the concept text, already in my note format, and I copy it out by hand ("deep-reading", see below). In both cases the AI turns photos of my pages into Markdown without changing or adding content, and lists any mistakes it notices separately for me to fix myself. |
 | **Docs** (this file, handoff notes, earlier concept notes `E1`–`E3`) | **AI, on request** | Drafted by the AI when I ask, then read and corrected by me. |
 
 The architecture decisions (stack, data model, scope) are made by me in a separate chat and recorded before any code is written.
@@ -28,12 +28,20 @@ The architecture decisions (stack, data model, scope) are made by me in a separa
 
 From E4 on, after the AI has explained a feature's concept, I copy it out by hand on paper. Writing it myself takes longer than typing a Markdown file, but I learn and remember it much better. The AI then only transcribes the photos of my pages into `docs/notes/`: the content, wording and structure stay mine. Mistakes it notices are not fixed in the note; it lists them for me, and I correct the note myself when I revisit the concept.
 
+**Since 24.12.2026 (from E6 on):** concept, note and practice alternate in short rounds of one or two sections. For each round, the AI writes the concept text in the shape of my notes, and I copy it out by hand before practising exactly those sections. For these notes the wording and structure come from the AI; copying them by hand is how I learn them. The transcription rule is unchanged: no changes or additions, and mistakes are listed separately. The E4 and E5 notes keep the description above.
+
 ## Files written directly by the AI
 
 Newest first. "Rewritten" means the AI replaced the whole file.
 
 | Date | File | What |
 |---|---|---|
+| 24.12.2026 | `docs/notes/E6-steps.md` | Created: E6 step list (status, decision covered and proof per step), kept up to date during the audit |
+| 24.12.2026 | `docs/notes/E6.md` | Transcribed from my handwritten E6 notes, Part 1 (I–VI), copied from AI-drafted text (no content changes) |
+| 24.12.2026 | `docs/notes/E6-inventory.md` | Created: E6 audit inventory drafted from the code (every input of the 8 endpoints, decision tracking table, suspected findings F01–F10), for me to check against the code |
+| 24.12.2026 | `AI-USAGE.md` | Edited: concept notes row and "Deep-reading" section describe the E6 burst method (AI-written concept text copied by hand) |
+| 24.12.2026 | `README.md` | Edited: "How I will work" step 4 says that from E6 on the AI drafts the note text I copy by hand |
+| 24.12.2026 | `docs/notes/E5-EXPLAIN-ANALYZE.md` | Edited: "Generator" section with the bulk-insert SQL and count query used for the E5 EXPLAIN study (results unchanged) |
 | 24.12.2026 | `client/src/index.css` | Edited: `.more.back` variant, a « marker for "Back" links instead of » |
 | 24.12.2026 | `client/src/index.css` | Edited: transaction history (E5): compact filter grid, `select` styling and light form controls, `table.history` (fixed columns, in/out colours, tabular amounts), "Load more" width, skeleton bones with shimmer (off under reduced motion), and the date picker (`.dp-*`: trigger, dark popup, day grid, selection; `.panel:has(.datepicker)` lets the popup out of the panel) |
 | 23.12.2026 | `README.md` | Edited: threat-model row "Expensive history queries" (keyset paging, limit, B2 rate limiting and statement timeout) |

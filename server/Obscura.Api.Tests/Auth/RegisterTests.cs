@@ -4,6 +4,7 @@ using Dapper;
 using Microsoft.AspNetCore.Http;
 using Obscura.Api.Security;
 using Obscura.Api.Tests.Infrastructure;
+using static Obscura.Api.Tests.Infrastructure.TestInputs;
 
 namespace Obscura.Api.Tests.Auth;
 
@@ -109,7 +110,7 @@ public sealed class RegisterTests : IAsyncLifetime
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var problem = await response.Content.ReadFromJsonAsync<HttpValidationProblemDetails>();
-        Assert.Equal(new[] { field }, problem!.Errors.Keys);
+        Assert.Equal([field], problem!.Errors.Keys);
         Assert.Equal(0L, await CountUsersAsync());
     }
 
@@ -123,6 +124,29 @@ public sealed class RegisterTests : IAsyncLifetime
         var response = await RegisterAsync(email, ValidPassword);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    // Attack = work before the cap (E6-F01):
+    // spaces that Trim() would remove make a valid email far too long raw
+    // Normalising first lets it through; the raw cap must reject it before any work
+    [Fact]
+    public async Task Register_EmailOverRawCap_Returns400_EvenIfValidAfterTrim()
+    {
+        var response = await RegisterAsync(PaddedEmail(EmailRawCap + 1), ValidPassword);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var problem = await response.Content.ReadFromJsonAsync<HttpValidationProblemDetails>();
+        Assert.Equal(["email"], problem!.Errors.Keys);
+        Assert.Equal(0L, await CountUsersAsync());
+    }
+
+    // Boundary: exactly at the raw cap is still fine (and gets trimmed)
+    [Fact]
+    public async Task Register_EmailAtRawCap_IsAccepted()
+    {
+        var response = await RegisterAsync(PaddedEmail(EmailRawCap), ValidPassword);
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
     }
 
     private Task<HttpResponseMessage> RegisterAsync(string? email, string? password) =>

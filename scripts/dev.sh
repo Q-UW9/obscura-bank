@@ -31,8 +31,9 @@ Usage: obscura <command> [options]
   logs api|web             follow a log file (after run --bg)
   db shell [--test]        psql into obscura (--test: obscura_test)
   db reset                 wipe the dev database obscura (asks first; the next API start rebuilds it)
-  test [--server|--client] [--filter <expr>]
+  test [--server|--client] [--findings] [--filter <expr>]
                            dotnet test (starts the DB) + client lint and tsc -b; both by default
+                           server runs leave out E6 finding tests; --findings runs only them
   users                    pick a dev user: copies email, then password (.dev/users.tsv)
 EOF
 }
@@ -358,21 +359,33 @@ step() {
   fi
 }
 
-# obscura test [--server|--client] [--filter <expr>]
+# CHANGED: --findings in the synopsis
+# obscura test [--server|--client] [--findings] [--filter <expr>]
 # No flag: both sides - server = dotnet test (DB up), client = lint + tsc -b
 # --filter only selects xUnit tests, so it implies --server
+# CHANGED: the finding rule
+# Server runs leave out the E6 finding tests ([Trait("Finding", "E6-Fnn")]): the commit gate
+# --findings runs only them instead (red until fixed), so it implies --server too
 cmd_test() {
-  local usage="usage: obscura test [--server|--client] [--filter <expr>]"
-  local server=0 client=0
-  local args=()
+  # CHANGED: --findings in the usage
+  local usage="usage: obscura test [--server|--client] [--findings] [--filter <expr>]"
+  # CHANGED: findings flag; the user's filter kept as a string, not as args
+  local server=0 client=0 findings=0
+  local filter=""
 
   while [ $# -gt 0 ]; do
     case "$1" in
       --server) server=1 ;;
       --client) client=1 ;;
+      # CHANGED: new flag
+      --findings)
+        findings=1
+        server=1
+        ;;
       --filter)
         [ $# -ge 2 ] || die "$usage"
-        args=(--filter "$2")
+        # CHANGED: keep only the expression; the trait part is added below
+        filter="$2"
         server=1
         # The value is consumed too
         shift
@@ -382,8 +395,9 @@ cmd_test() {
     shift
   done
 
-  if [ ${#args[@]} -gt 0 ] && [ "$client" -eq 1 ]; then
-    die "--filter only applies to the server tests"
+  # CHANGED: --findings is server-only as well
+  if [ "$client" -eq 1 ] && { [ -n "$filter" ] || [ "$findings" -eq 1 ]; }; then
+    die "--filter and --findings only apply to the server tests"
   fi
 
   # Neither flag: everything
@@ -392,12 +406,25 @@ cmd_test() {
     client=1
   fi
 
+  # CHANGED: build the VSTest filter
+  # !~ = "does not contain": a test without any Finding trait must still match (checked by count)
+  local vstest="Finding!~E6" name="server tests (E6 findings excluded)"
+  if [ "$findings" -eq 1 ]; then
+    vstest="Finding~E6"
+    name="E6 finding tests (red until fixed)"
+  fi
+  # & = and; the parentheses keep a | inside the user's expression together
+  if [ -n "$filter" ]; then
+    vstest="($filter)&$vstest"
+  fi
+
   local results=()
   local failed=0
 
   if [ "$server" -eq 1 ]; then
     db_up
-    step "server tests" "$ROOT/server" dotnet test "${args[@]}"
+    # CHANGED: always filtered now
+    step "$name" "$ROOT/server" dotnet test --filter "$vstest"
   fi
   if [ "$client" -eq 1 ]; then
     step "client lint" "$ROOT/client" npm run lint

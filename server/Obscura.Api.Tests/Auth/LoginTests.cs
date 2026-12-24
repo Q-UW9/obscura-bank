@@ -5,6 +5,7 @@ using Dapper;
 using Microsoft.AspNetCore.Mvc;
 using Obscura.Api.Security;
 using Obscura.Api.Tests.Infrastructure;
+using static Obscura.Api.Tests.Infrastructure.TestInputs;
 namespace Obscura.Api.Tests.Auth;
 
 [Collection(DatabaseCollection.Name)]
@@ -69,6 +70,41 @@ public sealed class LoginTests : IAsyncLifetime
         var response = await LoginAsync("alice@example.com", new string('a', PasswordPolicy.MaxLength + 1));
 
         await AssertGenericFailureAsync(response);
+    }
+
+    // Attack = NUL in the login email: PostgreSQL text can't hold U+0000
+    // Login skips the control-character check that register has, so the value
+    // reaches FindByEmailAsync and the database rejects it -> 500 today
+    // Expected: the same generic 401 as every other login failure, no DB access
+    [Theory]
+    [InlineData("ali\0ce@example.com")]   // inside the local part
+    [InlineData("alice@exam\0ple.com")]   // inside the domain
+    [InlineData("alice@example.com\0")]   // at the end: Trim() does not remove NUL
+    public async Task Login_EmailWithNul_ReturnsTheSameGeneric401_NeverA500(string email)
+    {
+        var response = await LoginAsync(email, ValidPassword);
+
+        await AssertGenericFailureAsync(response);
+    }
+
+    // Attack = work before the cap (E6-F01): as in RegisterTests
+    // Today the padding is trimmed away and alice logs in (204)
+    // Expected: the same generic 401 as every other login failure (Manager, Q3)
+    [Fact]
+    public async Task Login_EmailOverRawCap_ReturnsTheSameGeneric401_EvenIfValidAfterTrim()
+    {
+        var response = await LoginAsync(PaddedEmail(EmailRawCap + 1), ValidPassword);
+
+        await AssertGenericFailureAsync(response);
+    }
+
+    // Boundary: exactly at the raw cap still logs in
+    [Fact]
+    public async Task Login_EmailAtRawCap_StillWorks()
+    {
+        var response = await LoginAsync(PaddedEmail(EmailRawCap), ValidPassword);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
     }
 
     // Attack = timing enumeration:

@@ -7,3 +7,4 @@ docs/handoff/
 .dev/
 REVISION.md
 docs/ss/
+*.bak

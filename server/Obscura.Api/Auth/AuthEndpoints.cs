@@ -30,16 +30,13 @@ public static class AuthEndpoints
         RegisterRequest request, PasswordHasher hasher, UserRepository users
     )
     {
-        var errors = RegisterValidator.Validate(request);
-        if (errors.Count > 0)
+        // CHANGED (E6): typed value - nothing below touches the raw request
+        if (!RegisterValidator.TryValidate(request, out var registration, out var errors))
             return Results.ValidationProblem(errors);
 
-        // Validate guarantees both are present;
-        // the compiler cannot see that, hence the '!'
-        var email = EmailAddress.Normalize(request.Email!);
-        var hash = hasher.Hash(request.Password!);
+        var hash = hasher.Hash(registration.Password);
 
-        var id = await users.CreateAsync(email, hash);
+        var id = await users.CreateAsync(registration.Email, hash);
         if (id is null)
             return Results.Problem(
                 statusCode: StatusCodes.Status409Conflict,
@@ -61,22 +58,23 @@ public static class AuthEndpoints
             title: "Wrong email or password."
         );
 
-        if (!LoginValidator.IsAcceptable(request))
+        // CHANGED (E6): typed value - nothing below touches the raw request
+        if (!LoginValidator.TryValidate(request, out var login))
             return failure;
 
-        var user = await users.FindByEmailAsync(EmailAddress.Normalize(request.Email!));
+        var user = await users.FindByEmailAsync(login.Email);
 
         // Unknown email:
         // verify agains the dummy hash anyways, so both paths cost one
         // Argon2id run
-        var passwordOk = hasher.Verify(request.Password!, user?.PasswordHash ?? hasher.DummyHash);
+        var passwordOk = hasher.Verify(login.Password, user?.PasswordHash ?? hasher.DummyHash);
         if (user is null || !passwordOk)
             return failure;
 
         // Only after a successful Verify:
         // the one moment plaintext is here to rehash
         if (hasher.NeedsRehash(user.PasswordHash))
-            await users.UpdatePasswordHashAsync(user.Id, hasher.Hash(request.Password!));
+            await users.UpdatePasswordHashAsync(user.Id, hasher.Hash(login.Password));
 
         // Fixation
         // A session that existed before this login (planted or left over) is ended,
