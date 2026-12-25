@@ -79,7 +79,8 @@ public static class AuthEndpoints
         // Fixation
         // A session that existed before this login (planted or left over) is ended,
         // never reused
-        if (SessionToken.TryHash(http.Request.Cookies[SessionAuthenticationHandler.CookieName]) is { } oldHash)
+        // CHANGED (E6, D7): only with exactly one cookie - with two, nobody knows which is "the old one"
+        if (SessionToken.TryHash(SessionCookie.ReadSingle(http.Request)) is { } oldHash)
             await sessions.DeleteAsync(oldHash);
 
         // A brand-new session
@@ -101,7 +102,8 @@ public static class AuthEndpoints
     // expired still clears the browser's cookie.
     private static async Task<IResult> LogoutAsync(HttpContext http, SessionStore sessions)
     {
-        if (SessionToken.TryHash(http.Request.Cookies[SessionAuthenticationHandler.CookieName]) is { } tokenHash)
+        // CHANGED (E6, D7): two cookies revoke nothing; the cookie is still cleared below
+        if (SessionToken.TryHash(SessionCookie.ReadSingle(http.Request)) is { } tokenHash)
             await sessions.DeleteAsync(tokenHash);
 
         SessionCookie.Expire(http.Response);

@@ -13,6 +13,8 @@ public sealed class SessionHttpTests : IAsyncLifetime
 {
     private const string Email = "alice@example.com";
     private const string Password = "correct horse battery staple";
+    // Well-formed (43 base64url characters), but no session has it
+    private static readonly string UnknownToken = new('A', 43);
 
     private readonly DatabaseFixture _db;
     private readonly HttpClient _client; // https + cookies sent by hand
@@ -155,6 +157,67 @@ public sealed class SessionHttpTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Unauthorized, (await browser.GetAsync("/api/me")).StatusCode);
     }
 
+    // Attack = cookie tossing (E6-F10): a planted second session cookie next to the real one
+    // Request.Cookies picks one silently - which one must not decide who the user is
+    [Theory]
+    // [Trait("Finding", "E6-F10")]
+    [InlineData("valid, unknown")]
+    [InlineData("unknown, valid")]
+    [InlineData("valid, valid")]
+    public async Task Me_WithTwoSessionCookies_Returns401(string pair)
+    {
+        var a = await LoginAndGetTokenAsync();
+        var b = await LoginAndGetTokenAsync();
+        var (first, second) = pair switch
+        {
+            "valid, unknown" => (a, UnknownToken),
+            "unknown, valid" => (UnknownToken, a),
+            "valid, valid" => (a, b),
+            _ => throw new ArgumentException($"Unknown pair {pair}"),
+        };
+
+        var response = await SendWithTwoCookiesAsync(HttpMethod.Get, "/api/me", first, second);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    // Login can't tell which of two cookies is "the old session", so it ends neither (fixation rotation needs one)
+    [Fact]
+    // [Trait("Finding", "E6-F10")]
+    public async Task Login_WithTwoSessionCookies_IssuesANewSession_AndRevokesNeither()
+    {
+        var a = await LoginAndGetTokenAsync();
+        var b = await LoginAndGetTokenAsync();
+
+        var response = await SendWithTwoCookiesAsync(HttpMethod.Post, "/api/auth/login", a, b,
+            JsonContent.Create(new { email = Email, password = Password }));
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var fresh = SessionCookieFrom(response).Value.ToString();
+        Assert.NotEqual(a, fresh);
+        Assert.NotEqual(b, fresh);
+        Assert.Equal(3L, await CountSessionsAsync());
+        Assert.Equal(HttpStatusCode.OK, (await MeAsync(a)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await MeAsync(b)).StatusCode);
+    }
+
+    // Logout with two cookies revokes nothing, but still clears the browser's cookie
+    [Fact]
+    // [Trait("Finding", "E6-F10")]
+    public async Task Logout_WithTwoSessionCookies_RevokesNeither_ButClearsTheCookie()
+    {
+        var a = await LoginAndGetTokenAsync();
+        var b = await LoginAndGetTokenAsync();
+
+        var response = await SendWithTwoCookiesAsync(HttpMethod.Post, "/api/auth/logout", a, b);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal("", SessionCookieFrom(response).Value.ToString());
+        Assert.Equal(2L, await CountSessionsAsync());
+        Assert.Equal(HttpStatusCode.OK, (await MeAsync(a)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await MeAsync(b)).StatusCode);
+    }
+
     private async Task<string> LoginAndGetTokenAsync(string? carriedToken = null)
     {
         var response = await LoginAsync(carriedToken);
@@ -174,6 +237,15 @@ public sealed class SessionHttpTests : IAsyncLifetime
 
     private Task<HttpResponseMessage> SendAsync(HttpMethod method, string url, string? token, HttpContent? content = null) =>
         _client.SendWithSessionAsync(method, url, token, content);
+
+    // Two session cookies in one raw Cookie header, the way a tossed cookie arrives next to the real one
+    private Task<HttpResponseMessage> SendWithTwoCookiesAsync(
+        HttpMethod method, string url, string first, string second, HttpContent? content = null)
+    {
+        var request = new HttpRequestMessage(method, url) { Content = content };
+        request.Headers.Add("Cookie", $"{TestHttp.CookieName}={first}; {TestHttp.CookieName}={second}");
+        return _client.SendAsync(request);
+    }
 
     private static SetCookieHeaderValue SessionCookieFrom(HttpResponseMessage response)
     {

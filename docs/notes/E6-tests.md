@@ -971,3 +971,406 @@ Ergebnisdatei: <repo>/.dev/audit/trx/E6-F09.trx
 
 Bestanden!   : Fehler:     0, erfolgreich:     2, übersprungen:     0, gesamt:     2, Dauer: 1 s - Obscura.Api.Tests.dll (net10.0)
 ```
+
+## E6-F08 · 25.12.2026 13:27 · failed: 6 failed, 3 passed of 9 · commit 78350f6 + uncommitted changes
+
+```text
+  Wiederherzustellende Projekte werden ermittelt...
+  Alle Projekte sind für die Wiederherstellung auf dem neuesten Stand.
+  Obscura.Api -> <repo>/server/Obscura.Api/bin/Debug/net10.0/Obscura.Api.dll
+  Obscura.Api.Tests -> <repo>/server/Obscura.Api.Tests/bin/Debug/net10.0/Obscura.Api.Tests.dll
+Testlauf für "<repo>/server/Obscura.Api.Tests/bin/Debug/net10.0/Obscura.Api.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:00.97]     Obscura.Api.Tests.Http.RequestBodyTests.DuplicateKey_Returns400GenericProblem_AndChangesNothing(path: "/api/transfers", kind: "same") [FAIL]
+[xUnit.net 00:00:01.39]     Obscura.Api.Tests.Http.RequestBodyTests.DuplicateKey_Returns400GenericProblem_AndChangesNothing(path: "/api/auth/login", kind: "same") [FAIL]
+  Fehler Obscura.Api.Tests.Http.RequestBodyTests.DuplicateKey_Returns400GenericProblem_AndChangesNothing(path: "/api/transfers", kind: "same") [648 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: BadRequest
+Actual:   Created
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Http.RequestBodyTests.DuplicateKey_Returns400GenericProblem_AndChangesNothing(String path, String kind) in <repo>/server/Obscura.Api.Tests/Http/RequestBodyTests.cs:line 146
+--- End of stack trace from previous location ---
+  Fehler Obscura.Api.Tests.Http.RequestBodyTests.DuplicateKey_Returns400GenericProblem_AndChangesNothing(path: "/api/auth/login", kind: "same") [215 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: BadRequest
+Actual:   NoContent
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Http.RequestBodyTests.DuplicateKey_Returns400GenericProblem_AndChangesNothing(String path, String kind) in <repo>/server/Obscura.Api.Tests/Http/RequestBodyTests.cs:line 146
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:01.61]     Obscura.Api.Tests.Http.RequestBodyTests.DuplicateKey_Returns400GenericProblem_AndChangesNothing(path: "/api/auth/register", kind: "differentCase") [FAIL]
+[xUnit.net 00:00:02.03]     Obscura.Api.Tests.Http.RequestBodyTests.DuplicateKey_Returns400GenericProblem_AndChangesNothing(path: "/api/auth/register", kind: "same") [FAIL]
+[xUnit.net 00:00:02.24]     Obscura.Api.Tests.Http.RequestBodyTests.DuplicateKey_Returns400GenericProblem_AndChangesNothing(path: "/api/auth/login", kind: "differentCase") [FAIL]
+[xUnit.net 00:00:02.43]     Obscura.Api.Tests.Http.RequestBodyTests.DuplicateKey_Returns400GenericProblem_AndChangesNothing(path: "/api/transfers", kind: "differentCase") [FAIL]
+  Fehler Obscura.Api.Tests.Http.RequestBodyTests.DuplicateKey_Returns400GenericProblem_AndChangesNothing(path: "/api/auth/register", kind: "differentCase") [210 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: BadRequest
+Actual:   Created
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Http.RequestBodyTests.DuplicateKey_Returns400GenericProblem_AndChangesNothing(String path, String kind) in <repo>/server/Obscura.Api.Tests/Http/RequestBodyTests.cs:line 146
+--- End of stack trace from previous location ---
+  Fehler Obscura.Api.Tests.Http.RequestBodyTests.DuplicateKey_Returns400GenericProblem_AndChangesNothing(path: "/api/auth/register", kind: "same") [219 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: BadRequest
+Actual:   Created
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Http.RequestBodyTests.DuplicateKey_Returns400GenericProblem_AndChangesNothing(String path, String kind) in <repo>/server/Obscura.Api.Tests/Http/RequestBodyTests.cs:line 146
+--- End of stack trace from previous location ---
+  Fehler Obscura.Api.Tests.Http.RequestBodyTests.DuplicateKey_Returns400GenericProblem_AndChangesNothing(path: "/api/auth/login", kind: "differentCase") [206 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: BadRequest
+Actual:   NoContent
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Http.RequestBodyTests.DuplicateKey_Returns400GenericProblem_AndChangesNothing(String path, String kind) in <repo>/server/Obscura.Api.Tests/Http/RequestBodyTests.cs:line 146
+--- End of stack trace from previous location ---
+  Fehler Obscura.Api.Tests.Http.RequestBodyTests.DuplicateKey_Returns400GenericProblem_AndChangesNothing(path: "/api/transfers", kind: "differentCase") [177 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: BadRequest
+Actual:   Created
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Http.RequestBodyTests.DuplicateKey_Returns400GenericProblem_AndChangesNothing(String path, String kind) in <repo>/server/Obscura.Api.Tests/Http/RequestBodyTests.cs:line 146
+--- End of stack trace from previous location ---
+Ergebnisdatei: <repo>/.dev/audit/trx/E6-F08.trx
+
+Fehler!      : Fehler:     6, erfolgreich:     3, übersprungen:     0, gesamt:     9, Dauer: 2 s - Obscura.Api.Tests.dll (net10.0)
+```
+
+## F08
+
+Duplicate JSON keys are accepted. (D2)
+
+Register, login and transfers accept a body with the same key twice or with the same key in a different case (`email` next to `Email`), and the request succeeds.
+This is a parser differential: a proxy, WAF or logger can check one copy while the app uses the other, so a check passes on one value and the action sees another.
+Nested duplicates are already rejected, because an object where a string belongs is the generic 400.
+
+## E6-F08 · 25.12.2026 13:32 · passed: 0 failed, 9 passed of 9 · commit 78350f6 + uncommitted changes
+
+```text
+  Wiederherzustellende Projekte werden ermittelt...
+  Alle Projekte sind für die Wiederherstellung auf dem neuesten Stand.
+  Obscura.Api -> <repo>/server/Obscura.Api/bin/Debug/net10.0/Obscura.Api.dll
+  Obscura.Api.Tests -> <repo>/server/Obscura.Api.Tests/bin/Debug/net10.0/Obscura.Api.Tests.dll
+Testlauf für "<repo>/server/Obscura.Api.Tests/bin/Debug/net10.0/Obscura.Api.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+Ergebnisdatei: <repo>/.dev/audit/trx/E6-F08.trx
+
+Bestanden!   : Fehler:     0, erfolgreich:     9, übersprungen:     0, gesamt:     9, Dauer: 2 s - Obscura.Api.Tests.dll (net10.0)
+```
+
+### Fix
+
+- `AllowDuplicateProperties = false` in `ConfigureHttpJsonOptions`, next to the F06 setting
+- Catches `email` next to `Email` too, because the matching is case-insensitive; no `Utf8JsonReader` filter is needed
+
+## E6-F05 · 25.12.2026 13:37 · failed: 7 failed, 0 passed of 7 · commit 78350f6 + uncommitted changes
+
+```text
+  Wiederherzustellende Projekte werden ermittelt...
+  Alle Projekte sind für die Wiederherstellung auf dem neuesten Stand.
+  Obscura.Api -> <repo>/server/Obscura.Api/bin/Debug/net10.0/Obscura.Api.dll
+  Obscura.Api.Tests -> <repo>/server/Obscura.Api.Tests/bin/Debug/net10.0/Obscura.Api.Tests.dll
+Testlauf für "<repo>/server/Obscura.Api.Tests/bin/Debug/net10.0/Obscura.Api.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:00.95]     Obscura.Api.Tests.History.HistoryEndpointTests.History_RepeatedParameter_Returns400_NamingTheRepetition(name: "to", value: "2026-12-02T00:00:00Z") [FAIL]
+[xUnit.net 00:00:01.04]     Obscura.Api.Tests.History.HistoryEndpointTests.History_RepeatedParameter_Returns400_NamingTheRepetition(name: "min", value: "1") [FAIL]
+[xUnit.net 00:00:01.14]     Obscura.Api.Tests.History.HistoryEndpointTests.History_RepeatedParameter_Returns400_NamingTheRepetition(name: "from", value: "2026-12-01T00:00:00Z") [FAIL]
+[xUnit.net 00:00:01.24]     Obscura.Api.Tests.History.HistoryEndpointTests.History_RepeatedParameter_Returns400_NamingTheRepetition(name: "max", value: "5") [FAIL]
+[xUnit.net 00:00:01.31]     Obscura.Api.Tests.History.HistoryEndpointTests.History_RepeatedParameter_Returns400_NamingTheRepetition(name: "direction", value: "in") [FAIL]
+[xUnit.net 00:00:01.42]     Obscura.Api.Tests.History.HistoryEndpointTests.History_RepeatedParameter_Returns400_NamingTheRepetition(name: "limit", value: "5") [FAIL]
+  Fehler Obscura.Api.Tests.History.HistoryEndpointTests.History_RepeatedParameter_Returns400_NamingTheRepetition(name: "to", value: "2026-12-02T00:00:00Z") [574 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: Created
+Actual:   Conflict
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Infrastructure.TestHttp.RegisterAndLoginAsync(HttpClient client, String email, String password) in <repo>/server/Obscura.Api.Tests/Infrastructure/TestHttp.cs:line 21
+   at Obscura.Api.Tests.History.HistoryEndpointTests.AliceAndBobAsync(Int64 aliceFunds, Int64 bobFunds) in <repo>/server/Obscura.Api.Tests/History/HistoryEndpointTests.cs:line 168
+   at Obscura.Api.Tests.History.HistoryEndpointTests.History_RepeatedParameter_Returns400_NamingTheRepetition(String name, String value) in <repo>/server/Obscura.Api.Tests/History/HistoryEndpointTests.cs:line 142
+--- End of stack trace from previous location ---
+  Fehler Obscura.Api.Tests.History.HistoryEndpointTests.History_RepeatedParameter_Returns400_NamingTheRepetition(name: "min", value: "1") [86 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: Created
+Actual:   Conflict
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Infrastructure.TestHttp.RegisterAndLoginAsync(HttpClient client, String email, String password) in <repo>/server/Obscura.Api.Tests/Infrastructure/TestHttp.cs:line 21
+   at Obscura.Api.Tests.History.HistoryEndpointTests.AliceAndBobAsync(Int64 aliceFunds, Int64 bobFunds) in <repo>/server/Obscura.Api.Tests/History/HistoryEndpointTests.cs:line 167
+   at Obscura.Api.Tests.History.HistoryEndpointTests.History_RepeatedParameter_Returns400_NamingTheRepetition(String name, String value) in <repo>/server/Obscura.Api.Tests/History/HistoryEndpointTests.cs:line 142
+--- End of stack trace from previous location ---
+  Fehler Obscura.Api.Tests.History.HistoryEndpointTests.History_RepeatedParameter_Returns400_NamingTheRepetition(name: "from", value: "2026-12-01T00:00:00Z") [93 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: Created
+Actual:   Conflict
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Infrastructure.TestHttp.RegisterAndLoginAsync(HttpClient client, String email, String password) in <repo>/server/Obscura.Api.Tests/Infrastructure/TestHttp.cs:line 21
+   at Obscura.Api.Tests.History.HistoryEndpointTests.AliceAndBobAsync(Int64 aliceFunds, Int64 bobFunds) in <repo>/server/Obscura.Api.Tests/History/HistoryEndpointTests.cs:line 167
+   at Obscura.Api.Tests.History.HistoryEndpointTests.History_RepeatedParameter_Returns400_NamingTheRepetition(String name, String value) in <repo>/server/Obscura.Api.Tests/History/HistoryEndpointTests.cs:line 142
+--- End of stack trace from previous location ---
+  Fehler Obscura.Api.Tests.History.HistoryEndpointTests.History_RepeatedParameter_Returns400_NamingTheRepetition(name: "max", value: "5") [85 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: Created
+Actual:   Conflict
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Infrastructure.TestHttp.RegisterAndLoginAsync(HttpClient client, String email, String password) in <repo>/server/Obscura.Api.Tests/Infrastructure/TestHttp.cs:line 21
+   at Obscura.Api.Tests.History.HistoryEndpointTests.AliceAndBobAsync(Int64 aliceFunds, Int64 bobFunds) in <repo>/server/Obscura.Api.Tests/History/HistoryEndpointTests.cs:line 167
+   at Obscura.Api.Tests.History.HistoryEndpointTests.History_RepeatedParameter_Returns400_NamingTheRepetition(String name, String value) in <repo>/server/Obscura.Api.Tests/History/HistoryEndpointTests.cs:line 142
+--- End of stack trace from previous location ---
+  Fehler Obscura.Api.Tests.History.HistoryEndpointTests.History_RepeatedParameter_Returns400_NamingTheRepetition(name: "direction", value: "in") [56 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: Created
+Actual:   Conflict
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Infrastructure.TestHttp.RegisterAndLoginAsync(HttpClient client, String email, String password) in <repo>/server/Obscura.Api.Tests/Infrastructure/TestHttp.cs:line 21
+   at Obscura.Api.Tests.History.HistoryEndpointTests.AliceAndBobAsync(Int64 aliceFunds, Int64 bobFunds) in <repo>/server/Obscura.Api.Tests/History/HistoryEndpointTests.cs:line 167
+   at Obscura.Api.Tests.History.HistoryEndpointTests.History_RepeatedParameter_Returns400_NamingTheRepetition(String name, String value) in <repo>/server/Obscura.Api.Tests/History/HistoryEndpointTests.cs:line 142
+--- End of stack trace from previous location ---
+  Fehler Obscura.Api.Tests.History.HistoryEndpointTests.History_RepeatedParameter_Returns400_NamingTheRepetition(name: "limit", value: "5") [93 ms]
+  Fehlermeldung:
+   Npgsql.PostgresException : 23503: insert or update on table "sessions" violates foreign key constraint "sessions_user_id_fkey"
+
+DETAIL: Detail redacted as it may contain sensitive data. Specify 'Include Error Detail' in the connection string to include this information.
+  Stapelverfolgung:
+     at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteNonQuery(Boolean async, CancellationToken cancellationToken)
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 663
+   at Obscura.Api.Sessions.SessionStore.CreateAsync(Int64 userId) in <repo>/server/Obscura.Api/Sessions/SessionStore.cs:line 38
+   at Obscura.Api.Sessions.SessionStore.CreateAsync(Int64 userId) in <repo>/server/Obscura.Api/Sessions/SessionStore.cs:line 45
+   at Obscura.Api.Auth.AuthEndpoints.LoginAsync(LoginRequest request, PasswordHasher hasher, UserRepository users, SessionStore sessions, HttpContext http) in <repo>/server/Obscura.Api/Auth/AuthEndpoints.cs:line 87
+   at Microsoft.AspNetCore.Http.RequestDelegateFactory.ExecuteTaskResult[T](Task`1 task, HttpContext httpContext)
+   at Microsoft.AspNetCore.Http.RequestDelegateFactory.<>c__DisplayClass102_2.<<HandleRequestBodyAndCompileRequestDelegateForJson>b__2>d.MoveNext()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Program.<>c.<<<Main>$>b__0_6>d.MoveNext() in <repo>/server/Obscura.Api/Program.cs:line 155
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Diagnostics.StatusCodePagesMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.TestHost.HttpContextBuilder.<>c__DisplayClass23_0.<<SendAsync>g__RunRequestAsync|0>d.MoveNext()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.TestHost.ClientHandler.SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+   at Microsoft.AspNetCore.Mvc.Testing.Handlers.RedirectHandler.SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   at Obscura.Api.Tests.Infrastructure.TestHttp.RegisterAndLoginAsync(HttpClient client, String email, String password) in <repo>/server/Obscura.Api.Tests/Infrastructure/TestHttp.cs:line 23
+   at Obscura.Api.Tests.History.HistoryEndpointTests.AliceAndBobAsync(Int64 aliceFunds, Int64 bobFunds) in <repo>/server/Obscura.Api.Tests/History/HistoryEndpointTests.cs:line 167
+   at Obscura.Api.Tests.History.HistoryEndpointTests.History_RepeatedParameter_Returns400_NamingTheRepetition(String name, String value) in <repo>/server/Obscura.Api.Tests/History/HistoryEndpointTests.cs:line 142
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:01.48]     Obscura.Api.Tests.History.HistoryEndpointTests.History_RepeatedParameter_Returns400_NamingTheRepetition(name: "cursor", value: "5") [FAIL]
+  Fehler Obscura.Api.Tests.History.HistoryEndpointTests.History_RepeatedParameter_Returns400_NamingTheRepetition(name: "cursor", value: "5") [47 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: Created
+Actual:   Conflict
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Infrastructure.TestHttp.RegisterAndLoginAsync(HttpClient client, String email, String password) in <repo>/server/Obscura.Api.Tests/Infrastructure/TestHttp.cs:line 21
+   at Obscura.Api.Tests.History.HistoryEndpointTests.AliceAndBobAsync(Int64 aliceFunds, Int64 bobFunds) in <repo>/server/Obscura.Api.Tests/History/HistoryEndpointTests.cs:line 167
+   at Obscura.Api.Tests.History.HistoryEndpointTests.History_RepeatedParameter_Returns400_NamingTheRepetition(String name, String value) in <repo>/server/Obscura.Api.Tests/History/HistoryEndpointTests.cs:line 142
+--- End of stack trace from previous location ---
+Ergebnisdatei: <repo>/.dev/audit/trx/E6-F05.trx
+
+Fehler!      : Fehler:     7, erfolgreich:     0, übersprungen:     0, gesamt:     7, Dauer: 1 s - Obscura.Api.Tests.dll (net10.0)
+```
+
+## F05
+
+A repeated query parameter is rejected only by accident. (D6)
+
+The history endpoint joins a repeated parameter into one value (`?limit=5&limit=5` becomes `"5,5"`), and the 400 comes only from the parser failing on the comma, with that parser's message.
+Nothing checks the repetition itself, so a future parser that accepts commas would quietly pick a value, and a proxy and the app could disagree about which copy counts.
+
+
+## E6-F05 · 25.12.2026 13:43 · failed: 6 failed, 1 passed of 7 · commit 78350f6 + uncommitted changes
+
+```text
+  Wiederherzustellende Projekte werden ermittelt...
+  Alle Projekte sind für die Wiederherstellung auf dem neuesten Stand.
+  Obscura.Api -> <repo>/server/Obscura.Api/bin/Debug/net10.0/Obscura.Api.dll
+  Obscura.Api.Tests -> <repo>/server/Obscura.Api.Tests/bin/Debug/net10.0/Obscura.Api.Tests.dll
+Testlauf für "<repo>/server/Obscura.Api.Tests/bin/Debug/net10.0/Obscura.Api.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:00.80]     Obscura.Api.Tests.History.HistoryEndpointTests.History_RepeatedParameter_Returns400_NamingTheRepetition(name: "to", value: "2026-12-02T00:00:00Z") [FAIL]
+[xUnit.net 00:00:01.46]     Obscura.Api.Tests.History.HistoryEndpointTests.History_RepeatedParameter_Returns400_NamingTheRepetition(name: "from", value: "2026-12-01T00:00:00Z") [FAIL]
+  Fehler Obscura.Api.Tests.History.HistoryEndpointTests.History_RepeatedParameter_Returns400_NamingTheRepetition(name: "to", value: "2026-12-02T00:00:00Z") [425 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: Created
+Actual:   Conflict
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Infrastructure.TestHttp.RegisterAndLoginAsync(HttpClient client, String email, String password) in <repo>/server/Obscura.Api.Tests/Infrastructure/TestHttp.cs:line 21
+   at Obscura.Api.Tests.History.HistoryEndpointTests.AliceAndBobAsync(Int64 aliceFunds, Int64 bobFunds) in <repo>/server/Obscura.Api.Tests/History/HistoryEndpointTests.cs:line 167
+   at Obscura.Api.Tests.History.HistoryEndpointTests.History_RepeatedParameter_Returns400_NamingTheRepetition(String name, String value) in <repo>/server/Obscura.Api.Tests/History/HistoryEndpointTests.cs:line 142
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:01.51]     Obscura.Api.Tests.History.HistoryEndpointTests.History_RepeatedParameter_Returns400_NamingTheRepetition(name: "max", value: "5") [FAIL]
+[xUnit.net 00:00:02.52]     Obscura.Api.Tests.History.HistoryEndpointTests.History_RepeatedParameter_Returns400_NamingTheRepetition(name: "direction", value: "in") [FAIL]
+[xUnit.net 00:00:02.57]     Obscura.Api.Tests.History.HistoryEndpointTests.History_RepeatedParameter_Returns400_NamingTheRepetition(name: "limit", value: "5") [FAIL]
+  Fehler Obscura.Api.Tests.History.HistoryEndpointTests.History_RepeatedParameter_Returns400_NamingTheRepetition(name: "from", value: "2026-12-01T00:00:00Z") [227 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: Created
+Actual:   Conflict
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Infrastructure.TestHttp.RegisterAndLoginAsync(HttpClient client, String email, String password) in <repo>/server/Obscura.Api.Tests/Infrastructure/TestHttp.cs:line 21
+   at Obscura.Api.Tests.History.HistoryEndpointTests.AliceAndBobAsync(Int64 aliceFunds, Int64 bobFunds) in <repo>/server/Obscura.Api.Tests/History/HistoryEndpointTests.cs:line 168
+   at Obscura.Api.Tests.History.HistoryEndpointTests.History_RepeatedParameter_Returns400_NamingTheRepetition(String name, String value) in <repo>/server/Obscura.Api.Tests/History/HistoryEndpointTests.cs:line 142
+--- End of stack trace from previous location ---
+  Fehler Obscura.Api.Tests.History.HistoryEndpointTests.History_RepeatedParameter_Returns400_NamingTheRepetition(name: "max", value: "5") [42 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: Created
+Actual:   Conflict
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Infrastructure.TestHttp.RegisterAndLoginAsync(HttpClient client, String email, String password) in <repo>/server/Obscura.Api.Tests/Infrastructure/TestHttp.cs:line 21
+   at Obscura.Api.Tests.History.HistoryEndpointTests.AliceAndBobAsync(Int64 aliceFunds, Int64 bobFunds) in <repo>/server/Obscura.Api.Tests/History/HistoryEndpointTests.cs:line 167
+   at Obscura.Api.Tests.History.HistoryEndpointTests.History_RepeatedParameter_Returns400_NamingTheRepetition(String name, String value) in <repo>/server/Obscura.Api.Tests/History/HistoryEndpointTests.cs:line 142
+--- End of stack trace from previous location ---
+  Fehler Obscura.Api.Tests.History.HistoryEndpointTests.History_RepeatedParameter_Returns400_NamingTheRepetition(name: "direction", value: "in") [1 ms]
+  Fehlermeldung:
+   Npgsql.PostgresException : 40P01: deadlock detected
+
+DETAIL: Detail redacted as it may contain sensitive data. Specify 'Include Error Detail' in the connection string to include this information.
+  Stapelverfolgung:
+     at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteNonQuery(Boolean async, CancellationToken cancellationToken)
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 663
+   at Obscura.Api.Tests.Infrastructure.DatabaseFixture.ResetDataAsync() in <repo>/server/Obscura.Api.Tests/Infrastructure/DatabaseFixture.cs:line 36
+   at Obscura.Api.Tests.Infrastructure.DatabaseFixture.ResetDataAsync() in <repo>/server/Obscura.Api.Tests/Infrastructure/DatabaseFixture.cs:line 36
+  Fehler Obscura.Api.Tests.History.HistoryEndpointTests.History_RepeatedParameter_Returns400_NamingTheRepetition(name: "limit", value: "5") [43 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: Created
+Actual:   Conflict
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Infrastructure.TestHttp.RegisterAndLoginAsync(HttpClient client, String email, String password) in <repo>/server/Obscura.Api.Tests/Infrastructure/TestHttp.cs:line 21
+   at Obscura.Api.Tests.History.HistoryEndpointTests.AliceAndBobAsync(Int64 aliceFunds, Int64 bobFunds) in <repo>/server/Obscura.Api.Tests/History/HistoryEndpointTests.cs:line 167
+   at Obscura.Api.Tests.History.HistoryEndpointTests.History_RepeatedParameter_Returns400_NamingTheRepetition(String name, String value) in <repo>/server/Obscura.Api.Tests/History/HistoryEndpointTests.cs:line 142
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:03.57]     Obscura.Api.Tests.History.HistoryEndpointTests.History_RepeatedParameter_Returns400_NamingTheRepetition(name: "cursor", value: "5") [FAIL]
+  Fehler Obscura.Api.Tests.History.HistoryEndpointTests.History_RepeatedParameter_Returns400_NamingTheRepetition(name: "cursor", value: "5") [1 ms]
+  Fehlermeldung:
+   Npgsql.PostgresException : 40P01: deadlock detected
+
+DETAIL: Detail redacted as it may contain sensitive data. Specify 'Include Error Detail' in the connection string to include this information.
+  Stapelverfolgung:
+     at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteNonQuery(Boolean async, CancellationToken cancellationToken)
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 663
+   at Obscura.Api.Tests.Infrastructure.DatabaseFixture.ResetDataAsync() in <repo>/server/Obscura.Api.Tests/Infrastructure/DatabaseFixture.cs:line 36
+   at Obscura.Api.Tests.Infrastructure.DatabaseFixture.ResetDataAsync() in <repo>/server/Obscura.Api.Tests/Infrastructure/DatabaseFixture.cs:line 36
+Ergebnisdatei: <repo>/.dev/audit/trx/E6-F05.trx
+
+Fehler!      : Fehler:     6, erfolgreich:     1, übersprungen:     0, gesamt:     7, Dauer: 3 s - Obscura.Api.Tests.dll (net10.0)
+```
+
+## E6-F05 · 25.12.2026 13:47 · passed: 0 failed, 7 passed of 7 · commit 78350f6 + uncommitted changes
+
+```text
+  Wiederherzustellende Projekte werden ermittelt...
+  Alle Projekte sind für die Wiederherstellung auf dem neuesten Stand.
+  Obscura.Api -> <repo>/server/Obscura.Api/bin/Debug/net10.0/Obscura.Api.dll
+  Obscura.Api.Tests -> <repo>/server/Obscura.Api.Tests/bin/Debug/net10.0/Obscura.Api.Tests.dll
+Testlauf für "<repo>/server/Obscura.Api.Tests/bin/Debug/net10.0/Obscura.Api.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+Ergebnisdatei: <repo>/.dev/audit/trx/E6-F05.trx
+
+Bestanden!   : Fehler:     0, erfolgreich:     7, übersprungen:     0, gesamt:     7, Dauer: 1 s - Obscura.Api.Tests.dll (net10.0)
+```
+
+### Fix
+
+- One shared helper `Http/QueryParameters.ReadSingle`: 
+	absent -> null
+	once -> the value
+	repeated -> field error "Give this parameter only once."
+- The history endpoint reads every parameter through it and returns before the validator, so only the repeated field is reported.
+
+## E6-F10 · 25.12.2026 13:55 · failed: 4 failed, 1 passed of 5 · commit 78350f6 + uncommitted changes
+
+```text
+  Wiederherzustellende Projekte werden ermittelt...
+  Alle Projekte sind für die Wiederherstellung auf dem neuesten Stand.
+  Obscura.Api -> <repo>/server/Obscura.Api/bin/Debug/net10.0/Obscura.Api.dll
+  Obscura.Api.Tests -> <repo>/server/Obscura.Api.Tests/bin/Debug/net10.0/Obscura.Api.Tests.dll
+Testlauf für "<repo>/server/Obscura.Api.Tests/bin/Debug/net10.0/Obscura.Api.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:00.92]     Obscura.Api.Tests.Sessions.SessionHttpTests.Me_WithTwoSessionCookies_Returns401(pair: "valid, valid") [FAIL]
+[xUnit.net 00:00:01.17]     Obscura.Api.Tests.Sessions.SessionHttpTests.Me_WithTwoSessionCookies_Returns401(pair: "unknown, valid") [FAIL]
+  Fehler Obscura.Api.Tests.Sessions.SessionHttpTests.Me_WithTwoSessionCookies_Returns401(pair: "valid, valid") [399 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: Unauthorized
+Actual:   OK
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Sessions.SessionHttpTests.Me_WithTwoSessionCookies_Returns401(String pair) in <repo>/server/Obscura.Api.Tests/Sessions/SessionHttpTests.cs:line 181
+--- End of stack trace from previous location ---
+  Fehler Obscura.Api.Tests.Sessions.SessionHttpTests.Me_WithTwoSessionCookies_Returns401(pair: "unknown, valid") [169 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: Unauthorized
+Actual:   OK
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Sessions.SessionHttpTests.Me_WithTwoSessionCookies_Returns401(String pair) in <repo>/server/Obscura.Api.Tests/Sessions/SessionHttpTests.cs:line 181
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:01.74]     Obscura.Api.Tests.Sessions.SessionHttpTests.Logout_WithTwoSessionCookies_RevokesNeither_ButClearsTheCookie [FAIL]
+[xUnit.net 00:00:01.98]     Obscura.Api.Tests.Sessions.SessionHttpTests.Login_WithTwoSessionCookies_IssuesANewSession_AndRevokesNeither [FAIL]
+  Fehler Obscura.Api.Tests.Sessions.SessionHttpTests.Logout_WithTwoSessionCookies_RevokesNeither_ButClearsTheCookie [168 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 2
+Actual:   1
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Sessions.SessionHttpTests.Logout_WithTwoSessionCookies_RevokesNeither_ButClearsTheCookie() in <repo>/server/Obscura.Api.Tests/Sessions/SessionHttpTests.cs:line 216
+--- End of stack trace from previous location ---
+  Fehler Obscura.Api.Tests.Sessions.SessionHttpTests.Login_WithTwoSessionCookies_IssuesANewSession_AndRevokesNeither [153 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: 3
+Actual:   2
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Sessions.SessionHttpTests.Login_WithTwoSessionCookies_IssuesANewSession_AndRevokesNeither() in <repo>/server/Obscura.Api.Tests/Sessions/SessionHttpTests.cs:line 199
+--- End of stack trace from previous location ---
+Ergebnisdatei: <repo>/.dev/audit/trx/E6-F10.trx
+
+Fehler!      : Fehler:     4, erfolgreich:     1, übersprungen:     0, gesamt:     5, Dauer: 1 s - Obscura.Api.Tests.dll (net10.0)
+```
+
+## E6-F10 · 25.12.2026 14:11 · passed: 0 failed, 5 passed of 5 · commit 78350f6 + uncommitted changes
+
+```text
+  Wiederherzustellende Projekte werden ermittelt...
+  Alle Projekte sind für die Wiederherstellung auf dem neuesten Stand.
+  Obscura.Api -> <repo>/server/Obscura.Api/bin/Debug/net10.0/Obscura.Api.dll
+  Obscura.Api.Tests -> <repo>/server/Obscura.Api.Tests/bin/Debug/net10.0/Obscura.Api.Tests.dll
+Testlauf für "<repo>/server/Obscura.Api.Tests/bin/Debug/net10.0/Obscura.Api.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+Ergebnisdatei: <repo>/.dev/audit/trx/E6-F10.trx
+
+Bestanden!   : Fehler:     0, erfolgreich:     5, übersprungen:     0, gesamt:     5, Dauer: 1 s - Obscura.Api.Tests.dll (net10.0)
+```
+
+### Fix 
+
+- One method `SessionCookie.ReadSingle`: counts `__Host-session` on the raw `Cookie` header with the framework's own parser, ignoring case like `Request.Cookies`;
+	exactly one -> the token
+	otherwise   -> null
+- Used by the session handler (two cookies = anonymous), login (no fixation delete) and logout (no revoke, cookie still cleared)

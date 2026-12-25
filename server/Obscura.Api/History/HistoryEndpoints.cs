@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Security.Claims;
+using Obscura.Api.Http;
 using Obscura.Api.Sessions;
 
 namespace Obscura.Api.History;
@@ -27,10 +28,20 @@ public static class HistoryEndpoints
     private static async Task<IResult> GetHistoryAsync(
         HttpRequest http, ClaimsPrincipal user, HistoryRepository history)
     {
+        // CHANGED
+        // Every parameter through the shared helper: a repeated one is reported and stops here,
+        // before the validator could add knock-on errors (e.g. "to must be after from")
+        var queryErrors = new Dictionary<string, string[]>();
+        string? Read(string name) => QueryParameters.ReadSingle(http, name, queryErrors);
+
         var request = new HistoryRequest(
-            Read(http, "cursor"), Read(http, "limit"), Read(http, "from"), Read(http, "to"),
-            Read(http, "direction"), Read(http, "min"), Read(http, "max"));
+            Read("cursor"), Read("limit"), Read("from"), Read("to"),
+            Read("direction"), Read("min"), Read("max"));
         // Unknown parameters are simply never read (agreed: ignored)
+
+        // NEW
+        if (queryErrors.Count > 0)
+            return Results.ValidationProblem(queryErrors);
 
         if (!HistoryValidator.TryValidate(request, out var filter, out var errors))
             return Results.ValidationProblem(errors);
@@ -41,11 +52,6 @@ public static class HistoryEndpoints
             page.Items.Select(ToItem).ToList(),
             page.NextCursor?.ToString(CultureInfo.InvariantCulture)));
     }
-
-    // Absent -> null (the validator applies the default)
-    // Repeated (?limit=5&limit=500) -> joined "5,500" -> fails the digit check -> 400
-    private static string? Read(HttpRequest http, string name) =>
-        http.Query.TryGetValue(name, out var values) ? values.ToString() : null;
 
     private static HistoryItem ToItem(HistoryEntry e) => new(
         e.Id.ToString(CultureInfo.InvariantCulture),

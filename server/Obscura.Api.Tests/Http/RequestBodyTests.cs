@@ -118,6 +118,37 @@ public sealed class RequestBodyTests : IAsyncLifetime
         Assert.Equal(before, await RowsAsync());
     }
 
+    // NEW
+    // Attack = parser differential (E6-F08): with a key twice, a proxy, WAF or logger may read one value
+    // while the app uses the other - the check passes on one value, the action uses another
+    [Theory]
+    // [Trait("Finding", "E6-F08")]
+    [MemberData(nameof(EndpointsWithDuplicateKeys))]
+    public async Task DuplicateKey_Returns400GenericProblem_AndChangesNothing(string path, string kind)
+    {
+        var (token, body) = await ArrangeAsync(path);
+        var key = KeyOf(path);
+        var json = kind switch
+        {
+            // The same key again at the end, same value: today the last one silently wins
+            "same" => AppendKey(body, key, key),
+            // "Email" next to "email": a case-sensitive proxy sees two keys, the case-insensitive binder one
+            "differentCase" => AppendKey(body, key, char.ToUpperInvariant(key[0]) + key[1..]),
+            // A duplicate inside a nested object, where the record expects a string
+            "nested" => body.ToJsonString().Replace(body[key]!.ToJsonString(), """{"x":1,"x":2}"""),
+            _ => throw new ArgumentException($"Unknown case {kind}"),
+        };
+        var before = await RowsAsync();
+
+        var response = await PostRawAsync(path, token, json, "application/json");
+        var raw = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        Assert.Equal(GenericDetail, JsonSerializer.Deserialize<ProblemDetails>(raw, JsonSerializerOptions.Web)?.Detail);
+        Assert.Equal(before, await RowsAsync());
+    }
+
     // Alice (logged in, 100 piconero) and Bob, plus a body the endpoint would accept today
     private async Task<(string Token, JsonObject Body)> ArrangeAsync(string path)
     {
@@ -152,4 +183,21 @@ public sealed class RequestBodyTests : IAsyncLifetime
     // Every table an accepted request could write to, in one number
     private Task<long> RowsAsync() => _db.DataSource.CountAsync(
         "SELECT (SELECT count(*) FROM users) + (SELECT count(*) FROM sessions) + (SELECT count(*) FROM transfers)");
+
+    public static TheoryData<string, string> EndpointsWithDuplicateKeys()
+    {
+        var data = new TheoryData<string, string>();
+        foreach (var path in Paths)
+            foreach (var kind in new[] { "same", "differentCase", "nested" })
+                data.Add(path, kind);
+        return data;
+    }
+
+    // The valid body's JSON text with one more property at the end: `name`, carrying the value of `key`
+    // Built as text: JsonObject can't hold a key twice
+    private static string AppendKey(JsonObject body, string key, string name)
+    {
+        var json = body.ToJsonString();
+        return json.Insert(json.Length - 1, $",\"{name}\":{body[key]!.ToJsonString()}");
+    }
 }

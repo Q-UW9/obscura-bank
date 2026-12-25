@@ -31,7 +31,8 @@ public sealed class SessionAuthenticationHandler : AuthenticationHandler<Authent
 
     protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
     {
-        if (!Request.Cookies.TryGetValue(CookieName, out var token))
+        // CHANGED (E6, D7): exactly one session cookie, counted on the raw header; two = anonymous
+        if (SessionCookie.ReadSingle(Request) is not { } token)
             return AuthenticateResult.NoResult();
         
         var tokenHash = SessionToken.TryHash(token);

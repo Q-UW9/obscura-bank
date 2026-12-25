@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Http;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json.Nodes;
@@ -121,6 +122,31 @@ public sealed class HistoryEndpointTests : IAsyncLifetime
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+    }
+
+    // NEW
+    // Attack = parameter pollution (E6-F05): a repeated parameter must be rejected for being repeated,
+    // explicitly - today it fails only by accident (the copies are joined with a comma and the parser chokes)
+    // Each copy is valid on its own, so only the repetition can make this a 400
+    [Theory]
+    // [Trait("Finding", "E6-F05")]
+    [InlineData("cursor", "5")]
+    [InlineData("limit", "5")]
+    [InlineData("from", "2026-12-01T00:00:00Z")]
+    [InlineData("to", "2026-12-02T00:00:00Z")]
+    [InlineData("direction", "in")]
+    [InlineData("min", "1")]
+    [InlineData("max", "5")]
+    public async Task History_RepeatedParameter_Returns400_NamingTheRepetition(string name, string value)
+    {
+        var (alice, _) = await AliceAndBobAsync(aliceFunds: 100);
+
+        var response = await GetAsync(alice, $"?{name}={value}&{name}={value}");
+        var problem = await response.Content.ReadFromJsonAsync<HttpValidationProblemDetails>();
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal([name], problem!.Errors.Keys);
+        Assert.Equal(["Give this parameter only once."], problem.Errors[name]);
     }
 
     // Unknown parameters are ignored (agreed) - including attempts to pick another account

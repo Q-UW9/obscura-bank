@@ -60,11 +60,14 @@ builder.Services.AddOptions<TransferOptions>()
     .Validate(o => o.MaxAmount > 0, "Transfers: MaxAmount must be positive.")
     .ValidateOnStart();
 
-// NEW (E6, D1): a JSON property the request record doesn't have is a 400, not silently dropped
-// Stops mass assignment before it can exist: a smuggled "role" never binds, even if a record grows one
-// Global, so every endpoint with a JSON body gets it
+// CHANGED (E6, D1 + D2): strict JSON bodies, global for every endpoint
+// - a property the record doesn't have is a 400, not silently dropped (mass assignment)
+// - a key twice, also in another case, is a 400: no guessing which copy is real (parser differential)
 builder.Services.ConfigureHttpJsonOptions(options =>
-    options.SerializerOptions.UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow);
+{
+    options.SerializerOptions.UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow;
+    options.SerializerOptions.AllowDuplicateProperties = false;
+});
 // NEW (E6, D1): one ProblemDetails writer for the whole app (used by the status-code pages below)
 builder.Services.AddProblemDetails();
 // NEW (E6, D1): bind failures never throw, in every environment
@@ -74,6 +77,7 @@ builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadReq
 // With Content-Length, Kestrel rejects as soon as reading starts; chunked is cut off while reading
 const long MaxRequestBodyBytes = 16 * 1024;
 builder.WebHost.ConfigureKestrel(kestrel => kestrel.Limits.MaxRequestBodySize = MaxRequestBodyBytes);
+
 
 // All SQL for sessions. Stateless (pooled connection per call)
 // A singleton like the others
