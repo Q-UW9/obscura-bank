@@ -1,8 +1,8 @@
 # E6 steps: Input validation and safe queries
 
-State: 25.12.2026. **20 steps: 15 done, 0 in progress, 5 open.**
-Nothing from E6 is committed yet; "done" means done in the working tree. Commits: once per work session.
-Server tests: 296 expected green; `obscura finding check`: ok (F01–F11 all fixed). Finding runs: `obscura finding run Fnn` (log in `E6-tests.md`).
+State: 25.12.2026. **20 steps: 19 done, 1 in progress (wrap-up).**
+Committed: `c1788e6`, `78350f6`, `19d54d1`; burst VI, M1–M3 and the wrap-up go into the next session commit. Commits: once per work session.
+Server tests: 452 green (342 + 98 payload + 11 source-scan + 1 drift test); `obscura finding check`: ok (F01–F12 all fixed). Finding runs: `obscura finding run Fnn` (log in `E6-tests.md`).
 
 | # | Step | Status | Covers | Proof |
 |---|---|---|---|---|
@@ -21,11 +21,11 @@ Server tests: 296 expected green; `obscura finding check`: ok (F01–F11 all fix
 | 13 | F11: from/to strict ISO 8601 (`Z` or `±HH:MM`; client `toISOString` passes) | ✅ 25.12 | D5, Manager Q1 | `HistoryValidatorTests.Time_NotAStrictIsoInstant_Is400`, `Time_OverRawCap_Is400`, `Time_TrailingNewline_Is400`, `Time_StrictIsoInstant_IsAccepted_AsUtc`; date-only tests moved to full instants |
 | 14 | Burst IV: layers | ✅ 25.12 | D1 (F06, F07), D3 (F09), D4 (415 proof) | `Http/RequestBodyTests` (415, unknown property, 21 broken bodies), `Http/BodySizeTests` (real Kestrel; chunked cap counts framing) |
 | 15 | Burst V: parser differentials | ✅ 25.12 | D2 (F08), D6 (F05), D7 (F10) | `RequestBodyTests.DuplicateKey_…` (.NET 10 `AllowDuplicateProperties`), `HistoryEndpointTests.History_RepeatedParameter_…` (shared `QueryParameters`), `SessionHttpTests.*TwoSessionCookies*` (`SessionCookie.ReadSingle`) |
-| 16 | Burst VI: error responses | ○ | rest of D5, no-echo column, `"\ud800"` | — |
+| 16 | Burst VI: error responses | ✅ 25.12 | rest of D5, no-echo column, `"\ud800"` | `Http/HostileInputTests` (NUL, BEL, lone surrogate in every text input; password with NUL logs in; no echo); new finding F12 (trailing NUL in numbers) fixed |
 | 17 | Note Part 2 (VII–IX) | ✅ 25.12 | — | `docs/notes/E6.md` VII–IX; transcription approved 25.12 |
-| 18 | Payload tests | ○ | M3 | every text input: never 500, no echo, data unchanged |
-| 19 | Source-scanning test + inventory finished | ○ | M2, M1 | optional: inventory drift test |
-| 20 | Wrap-up | ○ | all | CLAUDE.md status, progress map, E6-done handoff (commit per D/M) |
+| 18 | Payload tests | ✅ 25.12 | M3 | `Http/PayloadTests` (98 cases, green: only emails reach SQL as text, stored literally; everything else is typed first) |
+| 19 | Source-scanning test + inventory finished | ✅ 25.12 | M2, M1 | `Security/SqlSourceScanTests` (11 green); inventory final pass: every row with a green proving test; drift test `Security/InventoryDriftTests` (green) |
+| 20 | Wrap-up | ◐ 25.12: CLAUDE.md status, progress map, handoff written; session commit + Manager acceptance open | all | `docs/handoff/2026-12-25-e6-done.md` (D/M → commit table) |
 
 ✅ done · ◐ in progress · ○ open
 
@@ -44,7 +44,8 @@ Server tests: 296 expected green; `obscura finding check`: ok (F01–F11 all fix
 | F09 | body cap 16 KB → 413 (Content-Length + chunked) | 14 | fixed |
 | F10 | two session cookies → unauthenticated | 15 | fixed |
 | F11 | from/to strict ISO 8601 | 13 | fixed |
+| F12 | trailing NUL accepted in numbers (`long.TryParse`) | 16 | fixed |
 
 ## Decisions
 
-Closed: **D1**, **D3**, **D4** (commit of 25.12, bursts I–IV); **D2**, **D6**, **D7** (burst V). **D5** partly: F01–F04 and F11 done; burst VI (NUL/Cc in register email, recipient, password) remains.
+Closed: **D1**, **D3**, **D4** (commit of 25.12, bursts I–IV); **D2**, **D6**, **D7** (burst V). **D5** (F01–F04, F11, F12; burst VI). All decisions D1–D7 closed; M1–M3 remain.

@@ -17,6 +17,9 @@ public static class PiconeroAmount
     {
         value = 0;
         return raw is { Length: > 0 and <= MaxRawLength }
+            // NEW (E6-F12): an explicit allowlist first - long.TryParse ignores trailing '\0'
+            // even with NumberStyles.None, so it can't be the only gate
+            && raw.All(char.IsAsciiDigit)
             && long.TryParse(raw, NumberStyles.None, CultureInfo.InvariantCulture, out value);
     }
 }

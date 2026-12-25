@@ -100,6 +100,8 @@ public static partial class HistoryValidator
     {
         value = 0;
         return s.Length <= maxLength
+            // NEW (E6-F12): same allowlist as PiconeroAmount - long.TryParse ignores trailing '\0'
+            && s.All(char.IsAsciiDigit)
             && long.TryParse(s, NumberStyles.None, CultureInfo.InvariantCulture, out value);
     }
 

@@ -55,6 +55,14 @@
     {
       "text": "E6 burst IV done: D1 (F06, F07), D3 (F09, 16 KB body cap on Kestrel), D4 (415 proof)",
       "date": "2026-12-25"
+    },
+    {
+      "text": "E6 bursts V and VI done: all decisions D1–D7 closed, findings F01–F12 fixed (F12 found in burst VI: trailing NUL in numbers)",
+      "date": "2026-12-25"
+    },
+    {
+      "text": "Dev script: test-run lock (flock), so parallel test runs wait instead of colliding",
+      "date": "2026-12-25"
     }
   ],
   "features": [
@@ -148,13 +156,14 @@
       "steps": {
         "concept": "done",
         "note": "done",
-        "code": "doing",
-        "test": "todo"
+        "code": "done",
+        "test": "done"
       },
       "by": {
         "concept": "claude",
         "note": "claude",
-        "code": "claude"
+        "code": "claude",
+        "test": "claude"
       }
     },
     {
@@ -592,6 +601,12 @@
     {
       "text": "History from/to accept only strict ISO 8601 instants with Z or an offset (finding F11); login answers malformed bodies with the framework 400/413/415 before binding and the generic 401 after; register and login validators return typed valid values",
       "date": "2026-12-24",
+      "by": "claude",
+      "feature": "E6"
+    },
+    {
+      "text": "Every integer parse of request input goes through one digit-checking helper (raw cap, ASCII digits, long.TryParse); the M2 scan fails on direct TryParse elsewhere",
+      "date": "2026-12-25",
       "by": "claude",
       "feature": "E6"
     }

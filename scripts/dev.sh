@@ -41,6 +41,9 @@ Usage: obscura <command> [options]
   finding check [--json] [<feature>]
                            tags in code vs the inventory status: active = confirmed, commented = fixed
   precommit                tests + lint + tsc, finding check, no *.bak, no home path staged: one pass/fail
+
+  test, finding run, precommit and db reset take a lock (.dev/test.lock): a second one waits
+  until the first has finished, because all test runs share the database obscura_test
 EOF
 }
 
@@ -152,6 +155,7 @@ db_reset() {
     *) die "reset cancelled - nothing deleted" ;;
   esac
 
+  take_lock
   db_up
   # Connected to the maintenance db "postgres": a database cannot be dropped while you are connected to it
   # WITH (FORCE) ends leftover connections, e.g. an open db shell (PostgreSQL 13+)
@@ -349,6 +353,46 @@ cmd_logs() {
   exec tail -n 50 -F "$log"
 }
 
+# One test run or db reset at a time: all DB tests share obscura_test and truncate it per test,
+# so two runs at once break each other (FK errors, deadlocks). A second run waits here instead
+# flock on fd 9 = an exclusive lock that lasts until this script exits (the kernel drops it with the fd)
+# OBSCURA_LOCK_HELD: precommit -> test takes it once; a second flock on a new fd would wait on itself
+LOCK_FILE="$STATE/test.lock"
+
+# Who holds the lock: every other process with the lock file open (we have it open on fd 9 too)
+# Only our own processes are visible in /proc/<pid>/fd - enough, the lock is per user anyway
+lock_holders() {
+  local link pid
+  # find, not a readlink per fd: a desktop has thousands of open fds, one fork each took seconds
+  # Only fd 9: a holder inherits the lock on that number. 9>&- below closes it for find, the loop's
+  # subshell and sort; bash parks its own copy on a higher fd meanwhile, which -name 9 skips
+  {
+    find /proc/[0-9]*/fd -maxdepth 1 -name 9 -lname "$LOCK_FILE" 2>/dev/null |
+      while read -r link; do
+        pid="${link#/proc/}"
+        pid="${pid%%/*}"
+        # Ourselves: we opened the file on fd 9 a moment ago
+        [ "$pid" = "$$" ] && continue
+        echo "  held by PID $pid: $(tr '\0' ' ' <"/proc/$pid/cmdline" 2>/dev/null | cut -c1-100)"
+      done | sort -u
+  } 9>&- || true
+  # || true: find exits 1 on other users' /proc entries (permission denied); with pipefail and set -e
+  # that ended the waiting run. Who holds the lock is only information, never a reason to stop
+}
+
+take_lock() {
+  [ -z "${OBSCURA_LOCK_HELD:-}" ] || return 0
+  mkdir -p "$STATE"
+  exec 9>"$LOCK_FILE"
+  # Any long-lived child started outside step() must close fd 9 too (9>&-), or it keeps the lock
+  if ! flock -n 9; then
+    echo "obscura: another test run or db reset is running - waiting for it to finish (Ctrl+C to give up)" >&2
+    lock_holders >&2
+    flock 9
+  fi
+  export OBSCURA_LOCK_HELD=1
+}
+
 # Runs one step of `obscura test` from a folder, records "name: ok/FAILED" for the summary
 # Never stops the script: the next step still runs
 # results / failed are the caller's locals (bash scoping is dynamic)
@@ -357,7 +401,9 @@ step() {
   shift 2
 
   echo "== $name"
-  if (cd "$dir" && "$@"); then
+  # 9>&-: the step's programs don't get the lock's fd. dotnet leaves MSBuild worker nodes running
+  # after the build (node reuse); with fd 9 inherited they held the lock forever. This script keeps it
+  if (cd "$dir" && "$@") 9>&-; then
     results+=("$name: ok")
   else
     results+=("$name: FAILED")
@@ -420,6 +466,7 @@ cmd_test() {
   local failed=0
 
   if [ "$server" -eq 1 ]; then
+    take_lock
     db_up
     step "$name" "$ROOT/server" dotnet test --filter "$vstest"
   fi
@@ -853,10 +900,12 @@ cmd_finding_run() {
   out="$(mktemp)"
   rm -f "$trx"
 
+  take_lock
   db_up
   # pipefail: status = dotnet's exit code, not tee's
   local status=0
-  (cd "$ROOT/server" && dotnet test --filter "$filter" --logger "trx;LogFileName=$trx") 2>&1 |
+  # 9>&-: see step() - MSBuild worker nodes must not inherit the lock
+  (cd "$ROOT/server" && dotnet test --filter "$filter" --logger "trx;LogFileName=$trx") 9>&- 2>&1 |
     cmd_redact | tee "$out" || status=$?
 
   local decision logged=logged
@@ -912,6 +961,7 @@ no_home_in_staged() {
 # The git pre-commit hook can call it
 cmd_precommit() {
   [ $# -eq 0 ] || die "usage: obscura precommit"
+  take_lock
   local results=()
   local failed=0
 

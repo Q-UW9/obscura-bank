@@ -37,6 +37,8 @@ Newest first. "Rewritten" means the AI replaced the whole file.
 
 | Date | File | What |
 |---|---|---|
+| 25.12.2026 | `scripts/dev.sh` | Edited: `test`, `finding run`, `precommit` and `db reset` take an exclusive lock (`flock` on `.dev/test.lock`), so a second run waits instead of colliding on the shared test database, and names the process holding the lock; programs started by the script (e.g. MSBuild worker nodes) don't inherit the lock; noted in the help text |
+| 25.12.2026 | `docs/notes/E6-tests.md` | Restructured at my request: findings in number order (F01–F12, then M1–M3), each as description → red run(s) → Fix → green run(s); blocks moved whole, no wording changed; one added heading `## F10` (that finding had no description) |
 | 25.12.2026 | `scripts/dev.sh` | Edited: audit commands `finding run <id>` (runs one finding's tests, red or fixed; redacted log under a generated header in `docs/notes/<feature>-tests.md`, TRX result as JSON in `.dev/audit/`; ends with a screen-only summary: per-test result, inventory status, verdict and next step; a rerun with the same result as the last logged run is not appended again), `finding check [--json]` (finding tags in the tests vs the inventory's status column) and `precommit` (tests + lint + tsc, finding check, no `*.bak`, no home path in staged lines) |
 | 25.12.2026 | `scripts/dev.sh` | Edited: new `redact [<file>]` command (replaces repo/home paths in pasted test logs with `<repo>` / `<path>`, incl. terminal-wrapped ones); removed the leftover `# CHANGED:` paste markers in `cmd_test` |
 | 24.12.2026 | `docs/notes/E6-steps.md` | Created: E6 step list (status, decision covered and proof per step), kept up to date during the audit |
