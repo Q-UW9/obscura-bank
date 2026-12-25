@@ -1,5 +1,4 @@
 using System.Diagnostics.CodeAnalysis;
-using System.Globalization;
 using Obscura.Api.Accounts;
 
 namespace Obscura.Api.Transfers;
@@ -30,8 +29,8 @@ public static class TransferValidator
             errors["recipient"] = ["Enter a valid account number."];
 
         // Digits only: no sign, no decimal point, no spaces, no exponent
-        // NumberStyles.None allows nothing but digits; outside long -> false
-        if (!long.TryParse(request.Amount, NumberStyles.None, CultureInfo.InvariantCulture, out var amount)
+        // CHANGED (E6-F03): the shared parser, raw cap 32 first
+        if (!PiconeroAmount.TryParse(request.Amount, out var amount)
             || amount < 1
             || amount > maxAmount)
             errors["amount"] = [$"Enter an amount from 1 to {maxAmount} piconero."];

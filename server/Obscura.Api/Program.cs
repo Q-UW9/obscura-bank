@@ -1,5 +1,7 @@
 using Dapper;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Mvc;
+using System.Text.Json.Serialization;
 using Npgsql;
 using Obscura.Api.Accounts;
 using Obscura.Api.Auth;
@@ -58,6 +60,21 @@ builder.Services.AddOptions<TransferOptions>()
     .Validate(o => o.MaxAmount > 0, "Transfers: MaxAmount must be positive.")
     .ValidateOnStart();
 
+// NEW (E6, D1): a JSON property the request record doesn't have is a 400, not silently dropped
+// Stops mass assignment before it can exist: a smuggled "role" never binds, even if a record grows one
+// Global, so every endpoint with a JSON body gets it
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow);
+// NEW (E6, D1): one ProblemDetails writer for the whole app (used by the status-code pages below)
+builder.Services.AddProblemDetails();
+// NEW (E6, D1): bind failures never throw, in every environment
+// Default is true in Development: the developer page would then show the parser's message, input included
+builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = false);
+// NEW (E6, D3): the request body cap, for every request
+// With Content-Length, Kestrel rejects as soon as reading starts; chunked is cut off while reading
+const long MaxRequestBodyBytes = 16 * 1024;
+builder.WebHost.ConfigureKestrel(kestrel => kestrel.Limits.MaxRequestBodySize = MaxRequestBodyBytes);
+
 // All SQL for sessions. Stateless (pooled connection per call)
 // A singleton like the others
 builder.Services.AddSingleton<SessionStore>();
@@ -93,6 +110,46 @@ if (app.Environment.IsDevelopment())
         app.Services.GetRequiredService<TimeProvider>(),
         app.Logger);
 }
+
+// NEW (E6, D1): any error response that has no body yet gets a ProblemDetails body
+// Our own problems already have a body and pass untouched; a bare 400 can only come from the binder,
+// so it gets the one generic detail - never the parser's message or the input
+app.UseStatusCodePages(async statusContext =>
+{
+    var http = statusContext.HttpContext;
+    var problems = http.RequestServices.GetRequiredService<IProblemDetailsService>();
+    await problems.WriteAsync(new ProblemDetailsContext
+    {
+        HttpContext = http,
+        ProblemDetails = new ProblemDetails
+        {
+            Status = http.Response.StatusCode,
+            Detail = http.Response.StatusCode == StatusCodes.Status400BadRequest
+                ? "The request body is not valid."
+                : null,
+        },
+    });
+});
+
+// NEW (E6, D3): read the body once, up front, so Kestrel's limit fires here and not inside the JSON binder
+// (the binder would treat it as a lost connection, with no 413)
+// Buffered, so the endpoint can read it again from the start; at most 16 KB, kept in memory
+app.Use(async (http, next) =>
+{
+    http.Request.EnableBuffering();
+    try
+    {
+        await http.Request.Body.CopyToAsync(Stream.Null, http.RequestAborted);
+    }
+    catch (BadHttpRequestException e) when (e.StatusCode == StatusCodes.Status413PayloadTooLarge)
+    {
+        // Bare 413: UseStatusCodePages (registered before) turns it into ProblemDetails
+        http.Response.StatusCode = StatusCodes.Status413PayloadTooLarge;
+        return;
+    }
+    http.Request.Body.Position = 0;
+    await next(http);
+});
 
 // Authentication (who is this)
 // Authorization  (what may they)

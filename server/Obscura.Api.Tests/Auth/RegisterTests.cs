@@ -130,6 +130,7 @@ public sealed class RegisterTests : IAsyncLifetime
     // spaces that Trim() would remove make a valid email far too long raw
     // Normalising first lets it through; the raw cap must reject it before any work
     [Fact]
+    // [Trait("Finding", "E6-F01")]
     public async Task Register_EmailOverRawCap_Returns400_EvenIfValidAfterTrim()
     {
         var response = await RegisterAsync(PaddedEmail(EmailRawCap + 1), ValidPassword);

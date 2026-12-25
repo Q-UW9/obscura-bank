@@ -80,6 +80,7 @@ public sealed class LoginTests : IAsyncLifetime
     [InlineData("ali\0ce@example.com")]   // inside the local part
     [InlineData("alice@exam\0ple.com")]   // inside the domain
     [InlineData("alice@example.com\0")]   // at the end: Trim() does not remove NUL
+    // [Trait("Finding", "E6-F02")]
     public async Task Login_EmailWithNul_ReturnsTheSameGeneric401_NeverA500(string email)
     {
         var response = await LoginAsync(email, ValidPassword);
@@ -91,6 +92,7 @@ public sealed class LoginTests : IAsyncLifetime
     // Today the padding is trimmed away and alice logs in (204)
     // Expected: the same generic 401 as every other login failure (Manager, Q3)
     [Fact]
+    // [Trait("Finding", "E6-F01")]
     public async Task Login_EmailOverRawCap_ReturnsTheSameGeneric401_EvenIfValidAfterTrim()
     {
         var response = await LoginAsync(PaddedEmail(EmailRawCap + 1), ValidPassword);

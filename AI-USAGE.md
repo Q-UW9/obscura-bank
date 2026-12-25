@@ -21,6 +21,7 @@ Obscura Bank is a Web Technologies course project, and it has two learning goals
 | **CSS** (`client/src/**/*.css`) | **AI, directly** | Written into the files by the AI. I review the result in the browser. |
 | **Concept notes** (`docs/notes/E4.md` onwards) | **Me, on paper; AI transcribes** | E4–E5: I write each concept out by hand in my own words. From E6 on: the AI writes the concept text, already in my note format, and I copy it out by hand ("deep-reading", see below). In both cases the AI turns photos of my pages into Markdown without changing or adding content, and lists any mistakes it notices separately for me to fix myself. |
 | **Docs** (this file, handoff notes, earlier concept notes `E1`–`E3`) | **AI, on request** | Drafted by the AI when I ask, then read and corrected by me. |
+| **Dev script** (`scripts/dev.sh`) | Me until 24.12.2026; **AI, directly** since 25.12.2026 | Bash tooling (start/stop, tests, DB reset, log redaction), no application or security logic. Up to 24.12 I wrote it in paste mode; since 25.12 the AI edits it directly at my request, checks it (`bash -n`, test runs on temporary files) and shows me the diff. |
 
 The architecture decisions (stack, data model, scope) are made by me in a separate chat and recorded before any code is written.
 
@@ -36,6 +37,8 @@ Newest first. "Rewritten" means the AI replaced the whole file.
 
 | Date | File | What |
 |---|---|---|
+| 25.12.2026 | `scripts/dev.sh` | Edited: audit commands `finding run <id>` (runs one finding's tests, red or fixed; redacted log under a generated header in `docs/notes/<feature>-tests.md`, TRX result as JSON in `.dev/audit/`; ends with a screen-only summary: per-test result, inventory status, verdict and next step; a rerun with the same result as the last logged run is not appended again), `finding check [--json]` (finding tags in the tests vs the inventory's status column) and `precommit` (tests + lint + tsc, finding check, no `*.bak`, no home path in staged lines) |
+| 25.12.2026 | `scripts/dev.sh` | Edited: new `redact [<file>]` command (replaces repo/home paths in pasted test logs with `<repo>` / `<path>`, incl. terminal-wrapped ones); removed the leftover `# CHANGED:` paste markers in `cmd_test` |
 | 24.12.2026 | `docs/notes/E6-steps.md` | Created: E6 step list (status, decision covered and proof per step), kept up to date during the audit |
 | 24.12.2026 | `docs/notes/E6.md` | Transcribed from my handwritten E6 notes, Part 1 (I–VI), copied from AI-drafted text (no content changes) |
 | 24.12.2026 | `docs/notes/E6-inventory.md` | Created: E6 audit inventory drafted from the code (every input of the 8 endpoints, decision tracking table, suspected findings F01–F10), for me to check against the code |

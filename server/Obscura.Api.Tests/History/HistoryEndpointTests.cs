@@ -111,7 +111,7 @@ public sealed class HistoryEndpointTests : IAsyncLifetime
     [InlineData("?limit=5&limit=500")]
     [InlineData("?cursor=abc")]
     [InlineData("?direction=IN")]
-    [InlineData("?from=2026-12-02&to=2026-12-01")]
+    [InlineData("?from=2026-12-02T00:00:00Z&to=2026-12-01T00:00:00Z")]
     [InlineData("?limit=")]
     public async Task History_InvalidQuery_Returns400Problem(string query)
     {

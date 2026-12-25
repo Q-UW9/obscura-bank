@@ -35,6 +35,12 @@ Usage: obscura <command> [options]
                            dotnet test (starts the DB) + client lint and tsc -b; both by default
                            server runs leave out E6 finding tests; --findings runs only them
   users                    pick a dev user: copies email, then password (.dev/users.tsv)
+  redact [<file>]          replace repo/home paths with <repo>/<path> (stdin → stdout, or a file in place)
+  finding run <id>         run one finding's tests (red or fixed), log to docs/notes/<feature>-tests.md
+                           and .dev/audit/<id>.json (e.g. E6-F11, or F11 with a single inventory)
+  finding check [--json] [<feature>]
+                           tags in code vs the inventory status: active = confirmed, commented = fixed
+  precommit                tests + lint + tsc, finding check, no *.bak, no home path staged: one pass/fail
 EOF
 }
 
@@ -359,17 +365,13 @@ step() {
   fi
 }
 
-# CHANGED: --findings in the synopsis
 # obscura test [--server|--client] [--findings] [--filter <expr>]
 # No flag: both sides - server = dotnet test (DB up), client = lint + tsc -b
 # --filter only selects xUnit tests, so it implies --server
-# CHANGED: the finding rule
 # Server runs leave out the E6 finding tests ([Trait("Finding", "E6-Fnn")]): the commit gate
 # --findings runs only them instead (red until fixed), so it implies --server too
 cmd_test() {
-  # CHANGED: --findings in the usage
   local usage="usage: obscura test [--server|--client] [--findings] [--filter <expr>]"
-  # CHANGED: findings flag; the user's filter kept as a string, not as args
   local server=0 client=0 findings=0
   local filter=""
 
@@ -377,14 +379,12 @@ cmd_test() {
     case "$1" in
       --server) server=1 ;;
       --client) client=1 ;;
-      # CHANGED: new flag
       --findings)
         findings=1
         server=1
         ;;
       --filter)
         [ $# -ge 2 ] || die "$usage"
-        # CHANGED: keep only the expression; the trait part is added below
         filter="$2"
         server=1
         # The value is consumed too
@@ -395,7 +395,6 @@ cmd_test() {
     shift
   done
 
-  # CHANGED: --findings is server-only as well
   if [ "$client" -eq 1 ] && { [ -n "$filter" ] || [ "$findings" -eq 1 ]; }; then
     die "--filter and --findings only apply to the server tests"
   fi
@@ -406,7 +405,6 @@ cmd_test() {
     client=1
   fi
 
-  # CHANGED: build the VSTest filter
   # !~ = "does not contain": a test without any Finding trait must still match (checked by count)
   local vstest="Finding!~E6" name="server tests (E6 findings excluded)"
   if [ "$findings" -eq 1 ]; then
@@ -423,7 +421,6 @@ cmd_test() {
 
   if [ "$server" -eq 1 ]; then
     db_up
-    # CHANGED: always filtered now
     step "$name" "$ROOT/server" dotnet test --filter "$vstest"
   fi
   if [ "$client" -eq 1 ]; then
@@ -480,6 +477,459 @@ cmd_users() {
   echo "clipboard cleared"
 }
 
+# obscura redact [<file>]
+# Replaces machine paths in test logs before they go into the public repo
+# No file: filters stdin to stdout (for pipes); with a file: edits it in place
+# The paths come from $ROOT and $HOME, so nothing personal is written in this script
+cmd_redact() {
+  [ $# -le 1 ] || die "usage: obscura redact [<file>]"
+
+  # Pipe: line by line, no terminal wrapping to worry about
+  # \Q…\E: the paths are matched literally, not as regex
+  # Repo first: it lies inside $HOME, so the longer path must win
+  # Other home paths keep their file name: <path>/Microsoft.TestPlatform.targets
+  # Last: a bare home path with nothing after it
+  if [ $# -eq 0 ]; then
+    R="$ROOT" perl -pe 's{\Q$ENV{R}\E}{<repo>}g; s{\Q$ENV{HOME}\E/(?:[^\s"\x27:]*/)?}{<path>/}g; s{\Q$ENV{HOME}\E}{<path>}g'
+    return
+  fi
+
+  [ -f "$1" ] || die "no such file: $1"
+  # File: pasted from a terminal, so a path may be wrapped onto the next line
+  # -0777 reads the whole file at once; $w allows "newline + indent" between any two characters
+  # $br keeps one line break after the placeholder, so the line count stays the same
+  R="$ROOT" perl -0777 -i -pe '
+    my $w  = sub { join "(?:\n[ \t]*)?", map { quotemeta } split //, $_[0] };
+    my $br = sub { $_[0] =~ /(\n[ \t]*)/ ? $1 : "" };
+    my ($r, $h) = ($w->($ENV{R}), $w->($ENV{HOME}));
+    s{$r}{"<repo>" . $br->($&)}ge;
+    s{$h/(?:[^\s"\x27:]*/)?}{"<path>/" . $br->($&)}ge;
+    s{$h}{"<path>" . $br->($&)}ge;
+  ' "$1"
+  # Anything left is a path the rules missed
+  if grep -n -F -- "$HOME" "$1"; then
+    die "home path still in $1 (lines above)"
+  fi
+}
+
+# Audit helpers for obscura finding / precommit, in Python (XML and JSON are easier there)
+# One program, the first argument picks the job: filter | record | check
+# -I: isolated mode, nothing from the current folder or the environment is imported
+audit_py() {
+  OBSCURA_ROOT="$ROOT" python3 -I - "$@" <<'PY'
+import glob, hashlib, json, os, re, subprocess, sys
+import xml.etree.ElementTree as ET
+from datetime import datetime
+
+ROOT = os.environ["OBSCURA_ROOT"]
+TESTS = os.path.join(ROOT, "server", "Obscura.Api.Tests")
+NOTES = os.path.join(ROOT, "docs", "notes")
+AUDIT = os.path.join(ROOT, ".dev", "audit")
+
+# Active tag = red test still open; "// " in front = fixed, kept as an archive
+TAG = re.compile(r'^\s*(//\s*)?\[Trait\("Finding",\s*"(E\d+-F\d+)"\)\]')
+NAMESPACE = re.compile(r'^\s*namespace\s+([\w.]+)')
+CLASS = re.compile(r'^\s*(?:public\s+|internal\s+|sealed\s+|static\s+|partial\s+)*class\s+(\w+)')
+METHOD = re.compile(r'\bpublic\s+(?:async\s+)?(?:Task|void)\s+(\w+)\s*\(')
+
+
+def scan():
+    """Every tagged test: the tag sits between [Fact]/[Theory] and the method"""
+    found = []
+    for path in sorted(glob.glob(os.path.join(TESTS, "**", "*.cs"), recursive=True)):
+        parts = path.split(os.sep)
+        if "bin" in parts or "obj" in parts:
+            continue
+        namespace = cls = None
+        pending = []
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                if m := NAMESPACE.match(line):
+                    namespace = m.group(1)
+                if m := CLASS.match(line):
+                    cls = m.group(1)
+                if m := TAG.match(line):
+                    pending.append((m.group(2), m.group(1) is None))
+                    continue
+                if pending and (m := METHOD.search(line)):
+                    for fid, active in pending:
+                        found.append({
+                            "id": fid,
+                            "active": active,
+                            "test": f"{cls}.{m.group(1)}",
+                            "fqn": f"{namespace}.{cls}.{m.group(1)}",
+                            "file": os.path.relpath(path, ROOT),
+                        })
+                    pending = []
+    return found
+
+
+def git(*args):
+    return subprocess.run(["git", "-C", ROOT, *args], capture_output=True, text=True).stdout.strip()
+
+
+def last_run(fid):
+    path = os.path.join(AUDIT, f"{fid}.json")
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as f:
+        run = json.load(f)
+    return {k: run[k] for k in ("time", "outcome", "passed", "failed", "total")}
+
+
+def cmd_filter(fid):
+    """VSTest filter for every test tagged fid, active or commented"""
+    tests = [t for t in scan() if t["id"] == fid]
+    if not tests:
+        return 1
+    for t in tests:
+        print(f"  {t['test']} ({'active' if t['active'] else 'fixed'})", file=sys.stderr)
+    # ~ = contains: theory rows carry their arguments after the method name
+    print("|".join(f"FullyQualifiedName~{t['fqn']}" for t in tests))
+    return 0
+
+
+def cmd_record(fid, trx, test_filter):
+    """TRX -> .dev/audit/<id>.json; prints the Markdown header for the log"""
+    run = {
+        "id": fid,
+        "feature": fid.split("-")[0],
+        "time": datetime.now().isoformat(timespec="seconds"),
+        "commit": git("rev-parse", "--short", "HEAD"),
+        "uncommitted": bool(git("status", "--porcelain")),
+        "filter": test_filter,
+        "total": 0, "passed": 0, "failed": 0,
+        "tests": [],
+    }
+    if os.path.exists(trx):
+        ns = {"t": "http://microsoft.com/schemas/VisualStudio/TeamTest/2010"}
+        tree = ET.parse(trx).getroot()
+        for r in tree.iterfind(".//t:Results/t:UnitTestResult", ns):
+            # First line of the assertion message, for the summary (the full text is in the log)
+            msg = r.find("t:Output/t:ErrorInfo/t:Message", ns)
+            first = (msg.text or "").strip().splitlines()[0] if msg is not None and msg.text else None
+            run["tests"].append({"name": r.get("testName"), "outcome": r.get("outcome"),
+                                 "duration": r.get("duration"), "message": first})
+        c = tree.find(".//t:ResultSummary/t:Counters", ns)
+        if c is not None:
+            for k in ("total", "passed", "failed"):
+                run[k] = int(c.get(k, 0))
+        run["outcome"] = "failed" if run["failed"] else ("passed" if run["passed"] else "no tests")
+    else:
+        # No TRX: the build failed or dotnet stopped before running anything
+        run["outcome"] = "error"
+    when = datetime.now().strftime("%d.%m.%Y %H:%M")
+    counts = f"{run['failed']} failed, {run['passed']} passed of {run['total']}"
+    commit = run["commit"] + (" + uncommitted changes" if run["uncommitted"] else "")
+    header = f"## {fid} · {when} · {run['outcome']}: {counts} · commit {commit}"
+
+    # Same result = same outcome and the same tests with the same outcomes (times and durations ignored)
+    results = sorted((t["name"], t["outcome"]) for t in run["tests"])
+    run["fingerprint"] = hashlib.sha256(json.dumps([run["outcome"], results]).encode()).hexdigest()[:16]
+
+    # Skip only if the last logged run had that result AND its section is still in the log
+    # (deleting a section by hand makes the next run log again)
+    path = os.path.join(AUDIT, f"{fid}.json")
+    previous = {}
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            previous = json.load(f)
+    log = os.path.join(NOTES, f"{run['feature']}-tests.md")
+    logged = previous.get("loggedHeader")
+    if previous and not logged and os.path.exists(log):
+        # Results from before this check: every run was logged, so the last header of this id is the previous run
+        headers = [l.rstrip("\n") for l in open(log, encoding="utf-8") if l.startswith(f"## {fid} · ")]
+        old_results = sorted((t["name"], t["outcome"]) for t in previous.get("tests", []))
+        old_outcome = previous.get("outcome")
+        if headers:
+            logged = headers[-1]
+            previous["loggedFingerprint"] = hashlib.sha256(
+                json.dumps([old_outcome, old_results]).encode()).hexdigest()[:16]
+    still_there = bool(logged) and os.path.exists(log) and logged in open(log, encoding="utf-8").read()
+    skip = still_there and previous.get("loggedFingerprint") == run["fingerprint"]
+
+    run["loggedFingerprint"] = previous.get("loggedFingerprint") if skip else run["fingerprint"]
+    run["loggedHeader"] = logged if skip else header
+    os.makedirs(AUDIT, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(run, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+
+    # First line tells the caller what to do: LOG <header> or SKIP <header already in the log>
+    print(("SKIP " + logged) if skip else ("LOG " + header))
+    return 0
+
+
+def status_word(cell):
+    m = re.match(r'\W*(\w+)', cell)
+    return m.group(1).lower() if m else ""
+
+
+def inventory(feature):
+    """Findings table of docs/notes/<feature>-inventory.md: id -> status word"""
+    path = os.path.join(NOTES, f"{feature}-inventory.md")
+    rows = {}
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if len(cells) >= 5 and re.fullmatch(r"F\d+", cells[0]):
+                rows[cells[0]] = status_word(cells[4])
+    return rows
+
+
+def check_feature(feature):
+    rows = inventory(feature)
+    tagged = [t for t in scan() if t["id"].startswith(feature + "-")]
+    ids = sorted(set(rows) | {t["id"].split("-")[1] for t in tagged}, key=lambda s: int(s[1:]))
+    findings = []
+    for short in ids:
+        fid = f"{feature}-{short}"
+        status = rows.get(short)
+        active = [t["test"] for t in tagged if t["id"] == fid and t["active"]]
+        fixed = [t["test"] for t in tagged if t["id"] == fid and not t["active"]]
+        problems = []
+        if status is None:
+            problems.append("tagged in code but missing from the inventory")
+        elif active and status != "confirmed":
+            problems.append(f"active tag (red test) but the inventory says '{status}', expected 'confirmed'")
+        elif not active and fixed and status != "fixed":
+            problems.append(f"only commented tags (fixed) but the inventory says '{status}', expected 'fixed'")
+        elif status == "confirmed" and not active:
+            problems.append("the inventory says 'confirmed' but no test carries an active tag")
+        elif status == "fixed" and not fixed:
+            problems.append("the inventory says 'fixed' but no test carries the (commented) tag")
+        findings.append({"id": fid, "status": status, "activeTests": active, "fixedTests": fixed,
+                         "lastRun": last_run(fid), "problems": problems})
+    return {"feature": feature, "ok": not any(f["problems"] for f in findings), "findings": findings}
+
+
+def features():
+    return sorted(os.path.basename(p)[:-len("-inventory.md")]
+                  for p in glob.glob(os.path.join(NOTES, "*-inventory.md")))
+
+
+def cmd_check(args):
+    as_json = "--json" in args
+    rest = [a for a in args if a != "--json"]
+    chosen = rest or features()
+    if not chosen:
+        print("obscura: no docs/notes/*-inventory.md", file=sys.stderr)
+        return 1
+    for feature in chosen:
+        if not os.path.exists(os.path.join(NOTES, f"{feature}-inventory.md")):
+            print(f"obscura: no docs/notes/{feature}-inventory.md", file=sys.stderr)
+            return 1
+    if as_json and len(chosen) != 1:
+        print("obscura: --json takes one feature: obscura finding check --json <feature>", file=sys.stderr)
+        return 1
+
+    results = [check_feature(f) for f in chosen]
+    if as_json:
+        print(json.dumps(results[0], indent=2, ensure_ascii=False))
+        return 0 if results[0]["ok"] else 1
+
+    for r in results:
+        print(f"{r['feature']} findings (docs/notes/{r['feature']}-inventory.md)")
+        for f in r["findings"]:
+            run = f["lastRun"]
+            last = f"last run {run['outcome']} {run['time'][:16].replace('T', ' ')}" if run else "never run"
+            tests = f"{len(f['activeTests'])} active, {len(f['fixedTests'])} fixed"
+            print(f"  {f['id']:<8} {(f['status'] or '-'):<10} tests: {tests:<18} {last}")
+        for f in r["findings"]:
+            for p in f["problems"]:
+                print(f"  ! {f['id']}: {p}")
+        print("  ok" if r["ok"] else f"  {sum(len(f['problems']) for f in r['findings'])} problem(s)")
+    return 0 if all(r["ok"] for r in results) else 1
+
+
+def cmd_summary(fid, logged="logged"):
+    """Plain-language synthesis of the last run, for the terminal only (never logged)"""
+    with open(os.path.join(AUDIT, f"{fid}.json"), encoding="utf-8") as f:
+        run = json.load(f)
+    feature = fid.split("-")[0]
+    finding = next((x for x in check_feature(feature)["findings"] if x["id"] == fid), None)
+    active = finding["activeTests"] if finding else []
+    fixed = finding["fixedTests"] if finding else []
+    status = (finding or {}).get("status") or "missing"
+    total, passed, failed = run["total"], run["passed"], run["failed"]
+
+    if run["outcome"] == "error":
+        verdict = "NO RESULT: the build failed or dotnet stopped before running any test."
+        todo = "read the output above, fix the build error, run again"
+    elif run["outcome"] == "no tests":
+        verdict = "NO TESTS RAN: the filter matched nothing in the built test project."
+        todo = "check that the test file is saved and the method names match, run again"
+    elif active and failed == total:
+        verdict = "RED as expected: every test reproduces the finding."
+        todo = "write the fix, comment out the tag, set the inventory row to 'fixed', run again"
+    elif active and failed:
+        verdict = f"PARTLY RED: {failed} of {total} reproduce the finding; the passing ones show no problem yet."
+        todo = "look at the passing cases: wrong input, or already safe? Then fix the red ones"
+    elif active:
+        verdict = "GREEN, but the tag is still active."
+        todo = ("if the fix is written: comment out the tag and set the inventory row to 'fixed'; "
+                "if not: the test does not reproduce the attack yet, rework it")
+    elif failed:
+        verdict = f"REGRESSION: the finding is marked fixed, but {failed} of {total} test(s) fail."
+        todo = "find what broke the fix (recent changes), repair it, run again"
+    else:
+        verdict = "FIX HOLDS: every test of the fixed finding passes."
+        todo = "obscura finding check, then obscura precommit before the session commit"
+
+    def short(name):
+        # Namespace off: Class.Method(args)
+        head, paren, tail = name.partition("(")
+        return ".".join(head.split(".")[-2:]) + paren + tail
+
+    line = "-" * 60
+    print(f"\n{line}\n{fid} summary (only on screen, not logged)\n{line}")
+    print(f"Tests      {total} run: {passed} passed, {failed} failed "
+          f"(tags: {len(active)} active, {len(fixed)} fixed)")
+    for t in run["tests"]:
+        mark = {"Passed": "ok  ", "Failed": "FAIL"}.get(t["outcome"], t["outcome"])
+        print(f"  {mark} {short(t['name'])}")
+        if t.get("message") and t["outcome"] == "Failed":
+            print(f"         {t['message']}")
+    print(f"Inventory  {status}")
+    for p in (finding or {}).get("problems", []):
+        print(f"  ! {p}")
+    print(f"Verdict    {verdict}")
+    print(f"Next       {todo}")
+    if logged == "skipped":
+        print(f"Log        not appended: same result as the logged run \"{run['loggedHeader'][3:]}\"")
+        print(f"Saved      .dev/audit/{fid}.json (result)")
+    else:
+        print(f"Saved      docs/notes/{feature}-tests.md (log), .dev/audit/{fid}.json (result)")
+    return 0
+
+
+job, args = sys.argv[1], sys.argv[2:]
+if job == "filter":
+    sys.exit(cmd_filter(*args))
+if job == "record":
+    sys.exit(cmd_record(*args))
+if job == "summary":
+    sys.exit(cmd_summary(*args))
+if job == "check":
+    sys.exit(cmd_check(args))
+sys.exit(f"audit_py: unknown job {job}")
+PY
+}
+
+# E6-F11 stays as it is; F11 / f11 / F3 work while only one feature has an inventory
+finding_id() {
+  local id="${1^^}"
+  if [[ "$id" =~ ^E[0-9]+-F([0-9]+)$ ]]; then
+    printf '%s-F%02d\n' "${id%%-*}" "$((10#${BASH_REMATCH[1]}))"
+    return
+  fi
+  [[ "$id" =~ ^F([0-9]+)$ ]] || die "not a finding id: $1 (e.g. E6-F11)"
+  local inventories=("$ROOT"/docs/notes/*-inventory.md)
+  [ ${#inventories[@]} -eq 1 ] && [ -f "${inventories[0]}" ] ||
+    die "$1 is ambiguous - write the feature too (e.g. E6-F11)"
+  local feature
+  feature="$(basename "${inventories[0]}" -inventory.md)"
+  printf '%s-F%02d\n' "$feature" "$((10#${BASH_REMATCH[1]}))"
+}
+
+# obscura finding run <id>
+# Runs every test tagged with the id, active (red) or commented (fixed), so it works before and after the fix
+# The redacted output goes under a generated header into docs/notes/<feature>-tests.md
+# The structured result (from VSTest's TRX file) goes to .dev/audit/<id>.json
+cmd_finding_run() {
+  [ $# -eq 1 ] || die "usage: obscura finding run <id>   (e.g. E6-F11)"
+  local id feature log filter
+  id="$(finding_id "$1")"
+  feature="${id%%-*}"
+  log="$ROOT/docs/notes/$feature-tests.md"
+
+  echo "== $id"
+  filter="$(audit_py filter "$id")" ||
+    die "no test carries the tag $id (active or commented) in server/Obscura.Api.Tests"
+
+  mkdir -p "$STATE/audit/trx"
+  local trx="$STATE/audit/trx/$id.trx"
+  local out
+  out="$(mktemp)"
+  rm -f "$trx"
+
+  db_up
+  # pipefail: status = dotnet's exit code, not tee's
+  local status=0
+  (cd "$ROOT/server" && dotnet test --filter "$filter" --logger "trx;LogFileName=$trx") 2>&1 |
+    cmd_redact | tee "$out" || status=$?
+
+  local decision logged=logged
+  decision="$(audit_py record "$id" "$trx" "$filter")"
+  # Same result as the last logged run of this finding: nothing new for the log
+  if [[ "$decision" == SKIP\ * ]]; then
+    logged=skipped
+  else
+    [ -f "$log" ] || printf '# Tests done during %s\n' "$feature" >"$log"
+    # Fenced: <repo> would be read as an HTML tag in plain Markdown and disappear
+    {
+      printf '\n%s\n\n```text\n' "${decision#LOG }"
+      cat "$out"
+      printf '```\n'
+    } >>"$log"
+  fi
+  rm -f "$out"
+
+  # Only on screen: the log above is the record, this is the reading aid
+  audit_py summary "$id" "$logged"
+  return "$status"
+}
+
+# obscura finding run <id> | obscura finding check [--json] [<feature>]
+cmd_finding() {
+  local sub="${1:-}"
+  shift || true
+  case "$sub" in
+    run) cmd_finding_run "$@" ;;
+    check) audit_py check "$@" ;;
+    *) die "usage: obscura finding run <id> | obscura finding check [--json] [<feature>]" ;;
+  esac
+}
+
+# Fails on any *.bak in the working tree (build output and dependencies left out)
+no_bak_files() {
+  local found
+  found="$(find "$ROOT" \( -name node_modules -o -name .git -o -name bin -o -name obj \) -prune -o -name '*.bak' -print)"
+  [ -z "$found" ] && return 0
+  echo "${found//"$ROOT"/<repo>}"
+  return 1
+}
+
+# Fails when an added line in the staged changes contains the home path (public repo)
+no_home_in_staged() {
+  if git -C "$ROOT" diff --cached -U0 | grep '^+' | grep -n -F -- "$HOME"; then
+    return 1
+  fi
+  return 0
+}
+
+# obscura precommit: everything a session commit needs, one pass/fail
+# The git pre-commit hook can call it
+cmd_precommit() {
+  [ $# -eq 0 ] || die "usage: obscura precommit"
+  local results=()
+  local failed=0
+
+  step "tests (findings excluded) + lint + tsc" "$ROOT" cmd_test
+  step "finding check" "$ROOT" audit_py check
+  step "no *.bak files" "$ROOT" no_bak_files
+  step "no home path in staged lines" "$ROOT" no_home_in_staged
+
+  echo
+  printf '%s\n' "${results[@]}"
+  if [ "$failed" -eq 0 ]; then
+    echo "commit-ready"
+  else
+    echo "NOT commit-ready"
+  fi
+  return "$failed"
+}
+
 main() {
   local cmd="${1:-}"
   # Drop the command name: "$@" is now only its arguments
@@ -492,6 +942,9 @@ main() {
     logs)   cmd_logs "$@" ;;
     db)     cmd_db "$@" ;;
     users)  cmd_users "$@" ;;
+    redact) cmd_redact "$@" ;;
+    finding) cmd_finding "$@" ;;
+    precommit) cmd_precommit "$@" ;;
     test)   cmd_test "$@" ;;
     help | -h | --help | "") usage ;;
     *) usage >&2; die "unknown command: $cmd" ;;

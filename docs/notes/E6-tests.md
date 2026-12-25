@@ -212,7 +212,7 @@ Erstellen von erfolgreich mit 1 Warnung(en) in 2,5s
 
 E6 finding tests (red until fixed): ok
 
-## F03
+## F01
 
 == E6 finding tests (red until fixed)
 Wiederherstellung abgeschlossen (0,6s)
@@ -304,3 +304,670 @@ Erstellen von Erfolgreich in 3,0s
 
 E6 finding tests (red until fixed): ok
 
+## F03
+
+Amount raw cap
+
+Leading zeros make a valid amount arbitrarily long.
+Today, a 33-character "000...01" is a valid transfer of one piconero, but with the new cap it would be 400.
+
+### Findings results
+
+== E6 finding tests (red until fixed)
+Wiederherstellung abgeschlossen (0,6s)
+  Obscura.Api net10.0 Erfolgreich (0,3s) → Obscura.Api/bin/Debug/net10.0/Obscura.Api.dll
+  Obscura.Api.Tests net10.0 Erfolgreich (2,0s) → Obscura.Api.Tests/bin/Debug/net10.0/Obscura.Api.Tests.dll
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:01.29]   Discovering: Obscura.Api.Tests
+[xUnit.net 00:00:01.94]   Discovered:  Obscura.Api.Tests
+[xUnit.net 00:00:01.95]   Starting:    Obscura.Api.Tests
+[xUnit.net 00:00:02.08]     Obscura.Api.Tests.History.HistoryValidatorTests.Amount_OverRawCap_Is400_EvenIfItParsesAsOne(field: "min") [FAIL]
+[xUnit.net 00:00:02.08]       Assert.False() Failure
+[xUnit.net 00:00:02.08]       Expected: False
+[xUnit.net 00:00:02.08]       Actual:   True
+[xUnit.net 00:00:02.08]       Stack Trace:
+[xUnit.net 00:00:02.08]         <repo>/server/Obscura.Api.Tests/History/HistoryValidatorTests.cs(133,0): at Obscura.Api.Tests.History.HistoryValidatorTests.Amount_OverRawCap_Is400_EvenIfItParsesAsOne(String field)
+[xUnit.net 00:00:02.08]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:02.08]            at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+[xUnit.net 00:00:02.08]     Obscura.Api.Tests.Transfers.TransferValidatorTests.Amount_OverRawCap_Is400_EvenIfItParsesAsOne [FAIL]
+[xUnit.net 00:00:02.08]       Assert.False() Failure
+[xUnit.net 00:00:02.08]       Expected: False
+[xUnit.net 00:00:02.08]       Actual:   True
+[xUnit.net 00:00:02.08]       Stack Trace:
+[xUnit.net 00:00:02.08]         <repo>/server/Obscura.Api.Tests/Transfers/TransferValidatorTests.cs(62,0): at Obscura.Api.Tests.Transfers.TransferValidatorTests.Amount_OverRawCap_Is400_EvenIfItParsesAsOne()
+[xUnit.net 00:00:02.08]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:02.08]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.08]     Obscura.Api.Tests.History.HistoryValidatorTests.Amount_OverRawCap_Is400_EvenIfItParsesAsOne(field: "max") [FAIL]
+[xUnit.net 00:00:02.08]       Assert.False() Failure
+[xUnit.net 00:00:02.08]       Expected: False
+[xUnit.net 00:00:02.08]       Actual:   True
+[xUnit.net 00:00:02.08]       Stack Trace:
+[xUnit.net 00:00:02.08]         <repo>/server/Obscura.Api.Tests/History/HistoryValidatorTests.cs(133,0): at Obscura.Api.Tests.History.HistoryValidatorTests.Amount_OverRawCap_Is400_EvenIfItParsesAsOne(String field)
+[xUnit.net 00:00:02.08]            at InvokeStub_HistoryValidatorTests.Amount_OverRawCap_Is400_EvenIfItParsesAsOne(Object, Span`1)
+[xUnit.net 00:00:02.08]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.09]   Finished:    Obscura.Api.Tests
+  Obscura.Api.Tests Test net10.0 fehlerhaft mit 3 Fehler(n) (3,2s)
+    <repo>/server/Obscura.Api.Tests/Transfers/TransferValidatorTests.cs(62): error TESTERROR: 
+      Obscura.Api.Tests.Transfers.TransferValidatorTests.Amount_OverRawCap_Is400_EvenIfItParsesAsOne (94ms): Fehlerme
+      ldung: Assert.False() Failure
+      Expected: False
+      Actual:   True
+      Stapelverfolgung:
+         at Obscura.Api.Tests.Transfers.TransferValidatorTests.Amount_OverRawCap_Is400_EvenIfItParsesAsOne() in <repo>
+      /server/Obscura.Api.Tests/Transfers/TransferValidatorTests.cs:line 62
+         at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+         at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] p
+      arameters, CultureInfo culture)
+    <repo>/server/Obscura.Api.Tests/History/HistoryValidatorTests.cs(133): error TESTERROR: 
+      Obscura.Api.Tests.History.HistoryValidatorTests.Amount_OverRawCap_Is400_EvenIfItParsesAsOne(field: "min") (94ms
+      ): Fehlermeldung: Assert.False() Failure
+      Expected: False
+      Actual:   True
+      Stapelverfolgung:
+         at Obscura.Api.Tests.History.HistoryValidatorTests.Amount_OverRawCap_Is400_EvenIfItParsesAsOne(String field)
+       in <repo>/server/Obscura.Api.Tests/History/HistoryValidatorTests.cs:line 133
+         at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+         at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFl
+      ags invokeAttr)
+    <repo>/server/Obscura.Api.Tests/History/HistoryValidatorTests.cs(133): error TESTERROR: 
+      Obscura.Api.Tests.History.HistoryValidatorTests.Amount_OverRawCap_Is400_EvenIfItParsesAsOne(field: "max") (< 1m
+      s): Fehlermeldung: Assert.False() Failure
+      Expected: False
+      Actual:   True
+      Stapelverfolgung:
+         at Obscura.Api.Tests.History.HistoryValidatorTests.Amount_OverRawCap_Is400_EvenIfItParsesAsOne(String field)
+       in <repo>/server/Obscura.Api.Tests/History/HistoryValidatorTests.cs:line 133
+         at InvokeStub_HistoryValidatorTests.Amount_OverRawCap_Is400_EvenIfItParsesAsOne(Object, Span`1)
+         at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, 
+      Object[] parameters, CultureInfo culture)
+
+Testzusammenfassung: insgesamt: 3; fehlgeschlagen: 3; erfolgreich: 0; übersprungen: 0; Dauer: 3,2 Sek.
+Erstellen von fehlerhaft mit 3 Fehler(n) in 6,1s
+
+E6 finding tests (red until fixed): FAILED
+
+### Fix
+
+- One amount parser for every endpoint
+
+## F04
+
+The history caps
+
+- `cursor` 20
+- `limit` 3
+- `direction` 8
+
+This is the same trick as F03: leading zeros keep `cursor` and `limit` valid while making them too long.
+`direction` is different and not a finding. Its validator is an exact-match allowlist, so anything longer than 8 characters is already rejected. This is a green test from the start, so this is a proving test for the inventory row, not a red one.
+
+### Reds
+
+== E6 finding tests (red until fixed)
+Wiederherstellung abgeschlossen (0,4s)
+  Obscura.Api net10.0 Erfolgreich (0,0s) → Obscura.Api/bin/Debug/net10.0/Obscura.Api.dll
+  Obscura.Api.Tests net10.0 Erfolgreich (0,6s) → Obscura.Api.Tests/bin/Debug/net10.0/Obscura.Api.Tests.dll
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.05]   Discovering: Obscura.Api.Tests
+[xUnit.net 00:00:00.10]   Discovered:  Obscura.Api.Tests
+[xUnit.net 00:00:00.11]   Starting:    Obscura.Api.Tests
+[xUnit.net 00:00:00.14]     Obscura.Api.Tests.History.HistoryValidatorTests.Paging_OverRawCap_Is400_EvenIfItParses(field: "limit") [FAIL]
+[xUnit.net 00:00:00.14]       Assert.False() Failure
+[xUnit.net 00:00:00.14]       Expected: False
+[xUnit.net 00:00:00.14]       Actual:   True
+[xUnit.net 00:00:00.14]       Stack Trace:
+[xUnit.net 00:00:00.14]         <repo>/server/Obscura.Api.Tests/History/HistoryValidatorTests.cs(159,0): at Obscura.Api.Tests.History.HistoryValidatorTests.Paging_OverRawCap_Is400_EvenIfItParses(String field)
+[xUnit.net 00:00:00.14]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:00.14]            at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+[xUnit.net 00:00:00.15]     Obscura.Api.Tests.History.HistoryValidatorTests.Paging_OverRawCap_Is400_EvenIfItParses(field: "cursor") [FAIL]
+[xUnit.net 00:00:00.15]       Assert.False() Failure
+[xUnit.net 00:00:00.15]       Expected: False
+[xUnit.net 00:00:00.15]       Actual:   True
+[xUnit.net 00:00:00.15]       Stack Trace:
+[xUnit.net 00:00:00.15]         <repo>/server/Obscura.Api.Tests/History/HistoryValidatorTests.cs(159,0): at Obscura.Api.Tests.History.HistoryValidatorTests.Paging_OverRawCap_Is400_EvenIfItParses(String field)
+[xUnit.net 00:00:00.15]            at InvokeStub_HistoryValidatorTests.Paging_OverRawCap_Is400_EvenIfItParses(Object, Span`1)
+[xUnit.net 00:00:00.15]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:00.15]   Finished:    Obscura.Api.Tests
+  Obscura.Api.Tests Test net10.0 fehlerhaft mit 2 Fehler(n) (0,6s)
+    <repo>/server/Obscura.Api.Tests/History/HistoryValidatorTests.cs(159): error TESTERROR: 
+      Obscura.Api.Tests.History.HistoryValidatorTests.Paging_OverRawCap_Is400_EvenIfItParses(field: "limit") (2ms): F
+      ehlermeldung: Assert.False() Failure
+      Expected: False
+      Actual:   True
+      Stapelverfolgung:
+         at Obscura.Api.Tests.History.HistoryValidatorTests.Paging_OverRawCap_Is400_EvenIfItParses(String field) in <repo>
+      /server/Obscura.Api.Tests/History/HistoryValidatorTests.cs:line 159
+         at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+         at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFl
+      ags invokeAttr)
+    <repo>/server/Obscura.Api.Tests/History/HistoryValidatorTests.cs(159): error TESTERROR: 
+      Obscura.Api.Tests.History.HistoryValidatorTests.Paging_OverRawCap_Is400_EvenIfItParses(field: "cursor") (< 1ms)
+      : Fehlermeldung: Assert.False() Failure
+      Expected: False
+      Actual:   True
+      Stapelverfolgung:
+         at Obscura.Api.Tests.History.HistoryValidatorTests.Paging_OverRawCap_Is400_EvenIfItParses(String field) in <repo>
+      /server/Obscura.Api.Tests/History/HistoryValidatorTests.cs:line 159
+         at InvokeStub_HistoryValidatorTests.Paging_OverRawCap_Is400_EvenIfItParses(Object, Span`1)
+         at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, 
+      Object[] parameters, CultureInfo culture)
+
+Testzusammenfassung: insgesamt: 2; fehlgeschlagen: 2; erfolgreich: 0; übersprungen: 0; Dauer: 0,6 Sek.
+Erstellen von fehlerhaft mit 2 Fehler(n) in 1,8s
+
+E6 finding tests (red until fixed): FAILED
+
+### Fix
+
+- Cap constants
+- TryParseDigits; should take the cap, so a call does not forget it
+
+## F11
+
+`from` / `to` as strict ISO 8601 instants.
+
+An ISO 8601 instant is a date and time written in the international ISO 8601 format, together with its offset from UTC.
+
+## E6-F11 · 25.12.2026 10:51 · failed: 9 failed, 2 passed of 11 · commit c1788e6 + uncommitted changes
+
+```text
+  Wiederherzustellende Projekte werden ermittelt...
+  Alle Projekte sind für die Wiederherstellung auf dem neuesten Stand.
+  Obscura.Api -> <repo>/server/Obscura.Api/bin/Debug/net10.0/Obscura.Api.dll
+  Obscura.Api.Tests -> <repo>/server/Obscura.Api.Tests/bin/Debug/net10.0/Obscura.Api.Tests.dll
+Testlauf für "<repo>/server/Obscura.Api.Tests/bin/Debug/net10.0/Obscura.Api.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:00.15]     Obscura.Api.Tests.History.HistoryValidatorTests.Time_NotAStrictIsoInstant_Is400(value: "2026-12-01 10:00:00Z") [FAIL]
+[xUnit.net 00:00:00.16]     Obscura.Api.Tests.History.HistoryValidatorTests.Time_NotAStrictIsoInstant_Is400(value: "2026-12-01T10:00:00") [FAIL]
+[xUnit.net 00:00:00.16]     Obscura.Api.Tests.History.HistoryValidatorTests.Time_NotAStrictIsoInstant_Is400(value: "Dec 1 2026") [FAIL]
+[xUnit.net 00:00:00.16]     Obscura.Api.Tests.History.HistoryValidatorTests.Time_NotAStrictIsoInstant_Is400(value: "2026-12-01T10:00:00+0200") [FAIL]
+[xUnit.net 00:00:00.16]     Obscura.Api.Tests.History.HistoryValidatorTests.Time_NotAStrictIsoInstant_Is400(value: "12/01/2026") [FAIL]
+[xUnit.net 00:00:00.16]     Obscura.Api.Tests.History.HistoryValidatorTests.Time_NotAStrictIsoInstant_Is400(value: "2026-12-01") [FAIL]
+[xUnit.net 00:00:00.16]     Obscura.Api.Tests.History.HistoryValidatorTests.Time_NotAStrictIsoInstant_Is400(value: "2026-12-01T10:00Z") [FAIL]
+  Fehler Obscura.Api.Tests.History.HistoryValidatorTests.Time_NotAStrictIsoInstant_Is400(value: "2026-12-01 10:00:00Z") [3 ms]
+  Fehlermeldung:
+   Assert.False() Failure
+Expected: False
+Actual:   True
+  Stapelverfolgung:
+     at Obscura.Api.Tests.History.HistoryValidatorTests.Time_NotAStrictIsoInstant_Is400(String value) in <repo>/server/Obscura.Api.Tests/History/HistoryValidatorTests.cs:line 202
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Fehler Obscura.Api.Tests.History.HistoryValidatorTests.Time_NotAStrictIsoInstant_Is400(value: "2026-12-01T10:00:00") [< 1 ms]
+  Fehlermeldung:
+   Assert.False() Failure
+Expected: False
+Actual:   True
+  Stapelverfolgung:
+     at Obscura.Api.Tests.History.HistoryValidatorTests.Time_NotAStrictIsoInstant_Is400(String value) in <repo>/server/Obscura.Api.Tests/History/HistoryValidatorTests.cs:line 202
+   at InvokeStub_HistoryValidatorTests.Time_NotAStrictIsoInstant_Is400(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Obscura.Api.Tests.History.HistoryValidatorTests.Time_NotAStrictIsoInstant_Is400(value: "Dec 1 2026") [< 1 ms]
+  Fehlermeldung:
+   Assert.False() Failure
+Expected: False
+Actual:   True
+  Stapelverfolgung:
+     at Obscura.Api.Tests.History.HistoryValidatorTests.Time_NotAStrictIsoInstant_Is400(String value) in <repo>/server/Obscura.Api.Tests/History/HistoryValidatorTests.cs:line 202
+   at InvokeStub_HistoryValidatorTests.Time_NotAStrictIsoInstant_Is400(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Obscura.Api.Tests.History.HistoryValidatorTests.Time_NotAStrictIsoInstant_Is400(value: "2026-12-01T10:00:00+0200") [< 1 ms]
+  Fehlermeldung:
+   Assert.False() Failure
+Expected: False
+Actual:   True
+  Stapelverfolgung:
+     at Obscura.Api.Tests.History.HistoryValidatorTests.Time_NotAStrictIsoInstant_Is400(String value) in <repo>/server/Obscura.Api.Tests/History/HistoryValidatorTests.cs:line 202
+   at InvokeStub_HistoryValidatorTests.Time_NotAStrictIsoInstant_Is400(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Obscura.Api.Tests.History.HistoryValidatorTests.Time_NotAStrictIsoInstant_Is400(value: "12/01/2026") [< 1 ms]
+  Fehlermeldung:
+   Assert.False() Failure
+Expected: False
+Actual:   True
+  Stapelverfolgung:
+     at Obscura.Api.Tests.History.HistoryValidatorTests.Time_NotAStrictIsoInstant_Is400(String value) in <repo>/server/Obscura.Api.Tests/History/HistoryValidatorTests.cs:line 202
+   at InvokeStub_HistoryValidatorTests.Time_NotAStrictIsoInstant_Is400(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Obscura.Api.Tests.History.HistoryValidatorTests.Time_NotAStrictIsoInstant_Is400(value: "2026-12-01") [< 1 ms]
+  Fehlermeldung:
+   Assert.False() Failure
+Expected: False
+Actual:   True
+  Stapelverfolgung:
+     at Obscura.Api.Tests.History.HistoryValidatorTests.Time_NotAStrictIsoInstant_Is400(String value) in <repo>/server/Obscura.Api.Tests/History/HistoryValidatorTests.cs:line 202
+   at InvokeStub_HistoryValidatorTests.Time_NotAStrictIsoInstant_Is400(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Obscura.Api.Tests.History.HistoryValidatorTests.Time_NotAStrictIsoInstant_Is400(value: "2026-12-01T10:00Z") [< 1 ms]
+  Fehlermeldung:
+   Assert.False() Failure
+Expected: False
+Actual:   True
+  Stapelverfolgung:
+     at Obscura.Api.Tests.History.HistoryValidatorTests.Time_NotAStrictIsoInstant_Is400(String value) in <repo>/server/Obscura.Api.Tests/History/HistoryValidatorTests.cs:line 202
+   at InvokeStub_HistoryValidatorTests.Time_NotAStrictIsoInstant_Is400(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:00.18]     Obscura.Api.Tests.History.HistoryValidatorTests.Time_NotAStrictIsoInstant_Is400(value: "2026-12-01T10:00:00.12345678Z") [FAIL]
+[xUnit.net 00:00:00.18]     Obscura.Api.Tests.History.HistoryValidatorTests.Time_OverRawCap_Is400 [FAIL]
+  Fehler Obscura.Api.Tests.History.HistoryValidatorTests.Time_NotAStrictIsoInstant_Is400(value: "2026-12-01T10:00:00.12345678Z") [< 1 ms]
+  Fehlermeldung:
+   Assert.False() Failure
+Expected: False
+Actual:   True
+  Stapelverfolgung:
+     at Obscura.Api.Tests.History.HistoryValidatorTests.Time_NotAStrictIsoInstant_Is400(String value) in <repo>/server/Obscura.Api.Tests/History/HistoryValidatorTests.cs:line 202
+   at InvokeStub_HistoryValidatorTests.Time_NotAStrictIsoInstant_Is400(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Fehler Obscura.Api.Tests.History.HistoryValidatorTests.Time_OverRawCap_Is400 [< 1 ms]
+  Fehlermeldung:
+   Assert.False() Failure
+Expected: False
+Actual:   True
+  Stapelverfolgung:
+     at Obscura.Api.Tests.History.HistoryValidatorTests.Time_OverRawCap_Is400() in <repo>/server/Obscura.Api.Tests/History/HistoryValidatorTests.cs:line 214
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+Ergebnisdatei: <repo>/.dev/audit/trx/E6-F11.trx
+
+Fehler!      : Fehler:     9, erfolgreich:     2, übersprungen:     0, gesamt:    11, Dauer: 39 ms - Obscura.Api.Tests.dll (net10.0)
+```
+
+## E6-F11 · 25.12.2026 11:02 · passed: 0 failed, 11 passed of 11 · commit c1788e6 + uncommitted changes
+
+```text
+  Wiederherzustellende Projekte werden ermittelt...
+  Alle Projekte sind für die Wiederherstellung auf dem neuesten Stand.
+  Obscura.Api -> <repo>/server/Obscura.Api/bin/Debug/net10.0/Obscura.Api.dll
+  Obscura.Api.Tests -> <repo>/server/Obscura.Api.Tests/bin/Debug/net10.0/Obscura.Api.Tests.dll
+Testlauf für "<repo>/server/Obscura.Api.Tests/bin/Debug/net10.0/Obscura.Api.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+Ergebnisdatei: <repo>/.dev/audit/trx/E6-F11.trx
+
+Bestanden!   : Fehler:     0, erfolgreich:    11, übersprungen:     0, gesamt:    11, Dauer: 37 ms - Obscura.Api.Tests.dll (net10.0)
+```
+
+## E6-F11 · 25.12.2026 11:06 · failed: 1 failed, 11 passed of 12 · commit c1788e6 + uncommitted changes
+
+```text
+  Wiederherzustellende Projekte werden ermittelt...
+  Alle Projekte sind für die Wiederherstellung auf dem neuesten Stand.
+  Obscura.Api -> <repo>/server/Obscura.Api/bin/Debug/net10.0/Obscura.Api.dll
+  Obscura.Api.Tests -> <repo>/server/Obscura.Api.Tests/bin/Debug/net10.0/Obscura.Api.Tests.dll
+Testlauf für "<repo>/server/Obscura.Api.Tests/bin/Debug/net10.0/Obscura.Api.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:00.20]     Obscura.Api.Tests.History.HistoryValidatorTests.Time_TrailingNewline_Is400 [FAIL]
+  Fehler Obscura.Api.Tests.History.HistoryValidatorTests.Time_TrailingNewline_Is400 [1 ms]
+  Fehlermeldung:
+   Assert.False() Failure
+Expected: False
+Actual:   True
+  Stapelverfolgung:
+     at Obscura.Api.Tests.History.HistoryValidatorTests.Time_TrailingNewline_Is400() in <repo>/server/Obscura.Api.Tests/History/HistoryValidatorTests.cs:line 225
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+Ergebnisdatei: <repo>/.dev/audit/trx/E6-F11.trx
+
+Fehler!      : Fehler:     1, erfolgreich:    11, übersprungen:     0, gesamt:    12, Dauer: 50 ms - Obscura.Api.Tests.dll (net10.0)
+```
+
+## E6-F11 · 25.12.2026 11:07 · passed: 0 failed, 12 passed of 12 · commit c1788e6 + uncommitted changes
+
+```text
+  Wiederherzustellende Projekte werden ermittelt...
+  Alle Projekte sind für die Wiederherstellung auf dem neuesten Stand.
+  Obscura.Api -> <repo>/server/Obscura.Api/bin/Debug/net10.0/Obscura.Api.dll
+  Obscura.Api.Tests -> <repo>/server/Obscura.Api.Tests/bin/Debug/net10.0/Obscura.Api.Tests.dll
+Testlauf für "<repo>/server/Obscura.Api.Tests/bin/Debug/net10.0/Obscura.Api.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+Ergebnisdatei: <repo>/.dev/audit/trx/E6-F11.trx
+
+Bestanden!   : Fehler:     0, erfolgreich:    12, übersprungen:     0, gesamt:    12, Dauer: 36 ms - Obscura.Api.Tests.dll (net10.0)
+```
+
+## E6-F06 · 25.12.2026 11:13 · failed: 3 failed, 0 passed of 3 · commit c1788e6 + uncommitted changes
+
+```text
+  Wiederherzustellende Projekte werden ermittelt...
+  Alle Projekte sind für die Wiederherstellung auf dem neuesten Stand.
+  Obscura.Api -> <repo>/server/Obscura.Api/bin/Debug/net10.0/Obscura.Api.dll
+  Obscura.Api.Tests -> <repo>/server/Obscura.Api.Tests/bin/Debug/net10.0/Obscura.Api.Tests.dll
+Testlauf für "<repo>/server/Obscura.Api.Tests/bin/Debug/net10.0/Obscura.Api.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:02.65]     Obscura.Api.Tests.Http.RequestBodyTests.UnknownProperty_Returns400_AndChangesNothing(path: "/api/auth/login") [FAIL]
+  Fehler Obscura.Api.Tests.Http.RequestBodyTests.UnknownProperty_Returns400_AndChangesNothing(path: "/api/auth/login") [2 s]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: BadRequest
+Actual:   NoContent
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Http.RequestBodyTests.UnknownProperty_Returns400_AndChangesNothing(String path) in <repo>/server/Obscura.Api.Tests/Http/RequestBodyTests.cs:line 97
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:08.78]     Obscura.Api.Tests.Http.RequestBodyTests.UnknownProperty_Returns400_AndChangesNothing(path: "/api/auth/register") [FAIL]
+  Fehler Obscura.Api.Tests.Http.RequestBodyTests.UnknownProperty_Returns400_AndChangesNothing(path: "/api/auth/register") [6 s]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: BadRequest
+Actual:   Created
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Http.RequestBodyTests.UnknownProperty_Returns400_AndChangesNothing(String path) in <repo>/server/Obscura.Api.Tests/Http/RequestBodyTests.cs:line 97
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:09.21]     Obscura.Api.Tests.Http.RequestBodyTests.UnknownProperty_Returns400_AndChangesNothing(path: "/api/transfers") [FAIL]
+  Fehler Obscura.Api.Tests.Http.RequestBodyTests.UnknownProperty_Returns400_AndChangesNothing(path: "/api/transfers") [368 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: BadRequest
+Actual:   Created
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Http.RequestBodyTests.UnknownProperty_Returns400_AndChangesNothing(String path) in <repo>/server/Obscura.Api.Tests/Http/RequestBodyTests.cs:line 97
+--- End of stack trace from previous location ---
+Ergebnisdatei: <repo>/.dev/audit/trx/E6-F06.trx
+
+Fehler!      : Fehler:     3, erfolgreich:     0, übersprungen:     0, gesamt:     3, Dauer: 8 s - Obscura.Api.Tests.dll (net10.0)
+```
+
+## E6-F07 · 25.12.2026 11:17 · failed: 21 failed, 0 passed of 21 · commit c1788e6 + uncommitted changes
+
+```text
+  Wiederherzustellende Projekte werden ermittelt...
+  Alle Projekte sind für die Wiederherstellung auf dem neuesten Stand.
+  Obscura.Api -> <repo>/server/Obscura.Api/bin/Debug/net10.0/Obscura.Api.dll
+  Obscura.Api.Tests -> <repo>/server/Obscura.Api.Tests/bin/Debug/net10.0/Obscura.Api.Tests.dll
+Testlauf für "<repo>/server/Obscura.Api.Tests/bin/Debug/net10.0/Obscura.Api.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:00.94]     Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(path: "/api/transfers", body: "") [FAIL]
+[xUnit.net 00:00:01.11]     Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(path: "/api/auth/register", body: "{\"<key>\": {\"ZZPROBE\": 1}}") [FAIL]
+[xUnit.net 00:00:01.30]     Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(path: "/api/auth/login", body: "\"ZZPROBE\"") [FAIL]
+[xUnit.net 00:00:01.47]     Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(path: "/api/auth/register", body: "\"ZZPROBE\"") [FAIL]
+  Fehler Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(path: "/api/transfers", body: "") [611 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+Expected: "application/problem+json"
+Actual:   null
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(String path, String body) in <repo>/server/Obscura.Api.Tests/Http/RequestBodyTests.cs:line 115
+--- End of stack trace from previous location ---
+  Fehler Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(path: "/api/auth/register", body: "{\"<key>\": {\"ZZPROBE\": 1}}") [170 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+Expected: "application/problem+json"
+Actual:   null
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(String path, String body) in <repo>/server/Obscura.Api.Tests/Http/RequestBodyTests.cs:line 115
+--- End of stack trace from previous location ---
+  Fehler Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(path: "/api/auth/login", body: "\"ZZPROBE\"") [175 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+Expected: "application/problem+json"
+Actual:   null
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(String path, String body) in <repo>/server/Obscura.Api.Tests/Http/RequestBodyTests.cs:line 115
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:01.64]     Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(path: "/api/auth/register", body: "") [FAIL]
+[xUnit.net 00:00:01.84]     Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(path: "/api/auth/login", body: "") [FAIL]
+[xUnit.net 00:00:02.02]     Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(path: "/api/auth/login", body: "{\"<key>\": {\"ZZPROBE\": 1}}") [FAIL]
+[xUnit.net 00:00:02.20]     Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(path: "/api/auth/register", body: "[\"ZZPROBE\"]") [FAIL]
+[xUnit.net 00:00:02.38]     Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(path: "/api/transfers", body: "null") [FAIL]
+[xUnit.net 00:00:02.54]     Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(path: "/api/auth/login", body: "{\"ZZPROBE\":") [FAIL]
+[xUnit.net 00:00:02.72]     Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(path: "/api/transfers", body: "{\"<key>\": \"ZZPROBE\",}") [FAIL]
+[xUnit.net 00:00:02.89]     Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(path: "/api/auth/login", body: "[\"ZZPROBE\"]") [FAIL]
+  Fehler Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(path: "/api/auth/register", body: "\"ZZPROBE\"") [165 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+Expected: "application/problem+json"
+Actual:   null
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(String path, String body) in <repo>/server/Obscura.Api.Tests/Http/RequestBodyTests.cs:line 115
+--- End of stack trace from previous location ---
+  Fehler Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(path: "/api/auth/register", body: "") [168 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+Expected: "application/problem+json"
+Actual:   null
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(String path, String body) in <repo>/server/Obscura.Api.Tests/Http/RequestBodyTests.cs:line 115
+--- End of stack trace from previous location ---
+  Fehler Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(path: "/api/auth/login", body: "") [189 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+Expected: "application/problem+json"
+Actual:   null
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(String path, String body) in <repo>/server/Obscura.Api.Tests/Http/RequestBodyTests.cs:line 115
+--- End of stack trace from previous location ---
+  Fehler Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(path: "/api/auth/login", body: "{\"<key>\": {\"ZZPROBE\": 1}}") [169 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+Expected: "application/problem+json"
+Actual:   null
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(String path, String body) in <repo>/server/Obscura.Api.Tests/Http/RequestBodyTests.cs:line 115
+--- End of stack trace from previous location ---
+  Fehler Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(path: "/api/auth/register", body: "[\"ZZPROBE\"]") [171 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+Expected: "application/problem+json"
+Actual:   null
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(String path, String body) in <repo>/server/Obscura.Api.Tests/Http/RequestBodyTests.cs:line 115
+--- End of stack trace from previous location ---
+  Fehler Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(path: "/api/transfers", body: "null") [167 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+Expected: "application/problem+json"
+Actual:   null
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(String path, String body) in <repo>/server/Obscura.Api.Tests/Http/RequestBodyTests.cs:line 115
+--- End of stack trace from previous location ---
+  Fehler Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(path: "/api/auth/login", body: "{\"ZZPROBE\":") [160 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+Expected: "application/problem+json"
+Actual:   null
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(String path, String body) in <repo>/server/Obscura.Api.Tests/Http/RequestBodyTests.cs:line 115
+--- End of stack trace from previous location ---
+  Fehler Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(path: "/api/transfers", body: "{\"<key>\": \"ZZPROBE\",}") [164 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+Expected: "application/problem+json"
+Actual:   null
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(String path, String body) in <repo>/server/Obscura.Api.Tests/Http/RequestBodyTests.cs:line 115
+--- End of stack trace from previous location ---
+  Fehler Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(path: "/api/auth/login", body: "[\"ZZPROBE\"]") [168 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+Expected: "application/problem+json"
+Actual:   null
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(String path, String body) in <repo>/server/Obscura.Api.Tests/Http/RequestBodyTests.cs:line 115
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:03.06]     Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(path: "/api/auth/register", body: "{\"ZZPROBE\":") [FAIL]
+[xUnit.net 00:00:03.24]     Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(path: "/api/transfers", body: "{\"ZZPROBE\":") [FAIL]
+[xUnit.net 00:00:03.41]     Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(path: "/api/transfers", body: "\"ZZPROBE\"") [FAIL]
+[xUnit.net 00:00:03.58]     Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(path: "/api/auth/login", body: "null") [FAIL]
+[xUnit.net 00:00:03.74]     Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(path: "/api/auth/login", body: "{\"<key>\": \"ZZPROBE\",}") [FAIL]
+[xUnit.net 00:00:03.91]     Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(path: "/api/auth/register", body: "null") [FAIL]
+[xUnit.net 00:00:04.08]     Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(path: "/api/transfers", body: "{\"<key>\": {\"ZZPROBE\": 1}}") [FAIL]
+[xUnit.net 00:00:04.25]     Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(path: "/api/auth/register", body: "{\"<key>\": \"ZZPROBE\",}") [FAIL]
+  Fehler Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(path: "/api/auth/register", body: "{\"ZZPROBE\":") [162 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+Expected: "application/problem+json"
+Actual:   null
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(String path, String body) in <repo>/server/Obscura.Api.Tests/Http/RequestBodyTests.cs:line 115
+--- End of stack trace from previous location ---
+  Fehler Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(path: "/api/transfers", body: "{\"ZZPROBE\":") [167 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+Expected: "application/problem+json"
+Actual:   null
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(String path, String body) in <repo>/server/Obscura.Api.Tests/Http/RequestBodyTests.cs:line 115
+--- End of stack trace from previous location ---
+  Fehler Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(path: "/api/transfers", body: "\"ZZPROBE\"") [160 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+Expected: "application/problem+json"
+Actual:   null
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(String path, String body) in <repo>/server/Obscura.Api.Tests/Http/RequestBodyTests.cs:line 115
+--- End of stack trace from previous location ---
+  Fehler Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(path: "/api/auth/login", body: "null") [162 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+Expected: "application/problem+json"
+Actual:   null
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(String path, String body) in <repo>/server/Obscura.Api.Tests/Http/RequestBodyTests.cs:line 115
+--- End of stack trace from previous location ---
+  Fehler Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(path: "/api/auth/login", body: "{\"<key>\": \"ZZPROBE\",}") [161 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+Expected: "application/problem+json"
+Actual:   null
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(String path, String body) in <repo>/server/Obscura.Api.Tests/Http/RequestBodyTests.cs:line 115
+--- End of stack trace from previous location ---
+  Fehler Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(path: "/api/auth/register", body: "null") [162 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+Expected: "application/problem+json"
+Actual:   null
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(String path, String body) in <repo>/server/Obscura.Api.Tests/Http/RequestBodyTests.cs:line 115
+--- End of stack trace from previous location ---
+  Fehler Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(path: "/api/transfers", body: "{\"<key>\": {\"ZZPROBE\": 1}}") [161 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+Expected: "application/problem+json"
+Actual:   null
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(String path, String body) in <repo>/server/Obscura.Api.Tests/Http/RequestBodyTests.cs:line 115
+--- End of stack trace from previous location ---
+  Fehler Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(path: "/api/auth/register", body: "{\"<key>\": \"ZZPROBE\",}") [159 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+Expected: "application/problem+json"
+Actual:   null
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(String path, String body) in <repo>/server/Obscura.Api.Tests/Http/RequestBodyTests.cs:line 115
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:04.42]     Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(path: "/api/transfers", body: "[\"ZZPROBE\"]") [FAIL]
+  Fehler Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(path: "/api/transfers", body: "[\"ZZPROBE\"]") [161 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Strings differ
+Expected: "application/problem+json"
+Actual:   null
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Http.RequestBodyTests.BrokenBody_Returns400GenericProblem_WithoutEcho_AndChangesNothing(String path, String body) in <repo>/server/Obscura.Api.Tests/Http/RequestBodyTests.cs:line 115
+--- End of stack trace from previous location ---
+Ergebnisdatei: <repo>/.dev/audit/trx/E6-F07.trx
+
+Fehler!      : Fehler:    21, erfolgreich:     0, übersprungen:     0, gesamt:    21, Dauer: 4 s - Obscura.Api.Tests.dll (net10.0)
+```
+
+## F06
+
+Unknown JSON properties are ignored. (D1)
+
+Register, login and transfers accept a body with an extra field, such as `"role":"admin"`, thus the request succeeds.
+This is the groundwork for mass assignment: the smuggled field would start working the day a record gains that property.
+
+## E6-F06 · 25.12.2026 11:23 · passed: 0 failed, 3 passed of 3 · commit c1788e6 + uncommitted changes
+
+```text
+  Wiederherzustellende Projekte werden ermittelt...
+  Alle Projekte sind für die Wiederherstellung auf dem neuesten Stand.
+  Obscura.Api -> <repo>/server/Obscura.Api/bin/Debug/net10.0/Obscura.Api.dll
+  Obscura.Api.Tests -> <repo>/server/Obscura.Api.Tests/bin/Debug/net10.0/Obscura.Api.Tests.dll
+Testlauf für "<repo>/server/Obscura.Api.Tests/bin/Debug/net10.0/Obscura.Api.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+Ergebnisdatei: <repo>/.dev/audit/trx/E6-F06.trx
+
+Bestanden!   : Fehler:     0, erfolgreich:     3, übersprungen:     0, gesamt:     3, Dauer: 1 s - Obscura.Api.Tests.dll (net10.0)
+```
+
+## F07
+
+Binder failures are not our ProblemDetails. (D1)
+
+Register, login and transfers answer a broken body (empty, `null`, an array or string instead of an object, cut-off JSON, a trailing comma, an object where a string belongs) with a bare 400 and no body.
+In Development, the same failures throw and the developer pages shows the parser's message, which repeats the input.
+A bare status breaks the "always ProblemDetails" rule and an echoed parser message turns errors into a probe for the parser and a carrier for reflected input.
+
+## E6-F07 · 25.12.2026 11:31 · passed: 0 failed, 21 passed of 21 · commit c1788e6 + uncommitted changes
+
+```text
+  Wiederherzustellende Projekte werden ermittelt...
+  Alle Projekte sind für die Wiederherstellung auf dem neuesten Stand.
+  Obscura.Api -> <repo>/server/Obscura.Api/bin/Debug/net10.0/Obscura.Api.dll
+  Obscura.Api.Tests -> <repo>/server/Obscura.Api.Tests/bin/Debug/net10.0/Obscura.Api.Tests.dll
+Testlauf für "<repo>/server/Obscura.Api.Tests/bin/Debug/net10.0/Obscura.Api.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+Ergebnisdatei: <repo>/.dev/audit/trx/E6-F07.trx
+
+Bestanden!   : Fehler:     0, erfolgreich:    21, übersprungen:     0, gesamt:    21, Dauer: 4 s - Obscura.Api.Tests.dll (net10.0)
+```
+
+## E6-F09 · 25.12.2026 11:37 · failed: 2 failed, 0 passed of 2 · commit c1788e6 + uncommitted changes
+
+```text
+  Wiederherzustellende Projekte werden ermittelt...
+  Alle Projekte sind für die Wiederherstellung auf dem neuesten Stand.
+  Obscura.Api -> <repo>/server/Obscura.Api/bin/Debug/net10.0/Obscura.Api.dll
+  Obscura.Api.Tests -> <repo>/server/Obscura.Api.Tests/bin/Debug/net10.0/Obscura.Api.Tests.dll
+Testlauf für "<repo>/server/Obscura.Api.Tests/bin/Debug/net10.0/Obscura.Api.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:00.59]     Obscura.Api.Tests.Http.BodySizeTests.BodyOverCap_Returns413Problem_AndChangesNothing(chunked: True) [FAIL]
+[xUnit.net 00:00:00.72]     Obscura.Api.Tests.Http.BodySizeTests.BodyOverCap_Returns413Problem_AndChangesNothing(chunked: False) [FAIL]
+  Fehler Obscura.Api.Tests.Http.BodySizeTests.BodyOverCap_Returns413Problem_AndChangesNothing(chunked: True) [254 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: RequestEntityTooLarge
+Actual:   BadRequest
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Http.BodySizeTests.BodyOverCap_Returns413Problem_AndChangesNothing(Boolean chunked) in <repo>/server/Obscura.Api.Tests/Http/BodySizeTests.cs:line 56
+--- End of stack trace from previous location ---
+  Fehler Obscura.Api.Tests.Http.BodySizeTests.BodyOverCap_Returns413Problem_AndChangesNothing(chunked: False) [119 ms]
+  Fehlermeldung:
+   Assert.Equal() Failure: Values differ
+Expected: RequestEntityTooLarge
+Actual:   BadRequest
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Http.BodySizeTests.BodyOverCap_Returns413Problem_AndChangesNothing(Boolean chunked) in <repo>/server/Obscura.Api.Tests/Http/BodySizeTests.cs:line 56
+--- End of stack trace from previous location ---
+Ergebnisdatei: <repo>/.dev/audit/trx/E6-F09.trx
+
+Fehler!      : Fehler:     2, erfolgreich:     0, übersprungen:     0, gesamt:     2, Dauer: 417 ms - Obscura.Api.Tests.dll (net10.0)
+```
+
+## F09
+
+No body cap of our own. (D3)
+
+Every endpoint accepts request bodies up to Kestrel's default of about 30 MB.
+A register body of 16 KB + 1 byte is not rejected with 413, either with a `Content-Length` header or sent chunked without one.
+A huge body costs memory and CPU before any validator runs, so a single client can tie up the server for everyone.
+
+### Fix
+
+Kestrel's `MaxRequestBodySize` is set to 16 KB in `Program.cs`.
+A small middleware reads the body once, up front, so the limit fires there and not inside the JSON binder, which would treat it as a lost connection.
+It catches the 413 with an exception filter (`catch ... when`) and stops the request. `UseStatusCodePages` turns the bare 413 into ProblemDetails.
+The body is buffered (`EnableBuffering`) and rewound, so the endpoint reads the same bytes again.
+
+## E6-F09 · 25.12.2026 11:44 · passed: 0 failed, 2 passed of 2 · commit c1788e6 + uncommitted changes
+
+```text
+  Wiederherzustellende Projekte werden ermittelt...
+  Alle Projekte sind für die Wiederherstellung auf dem neuesten Stand.
+  Obscura.Api -> <repo>/server/Obscura.Api/bin/Debug/net10.0/Obscura.Api.dll
+  Obscura.Api.Tests -> <repo>/server/Obscura.Api.Tests/bin/Debug/net10.0/Obscura.Api.Tests.dll
+Testlauf für "<repo>/server/Obscura.Api.Tests/bin/Debug/net10.0/Obscura.Api.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+Ergebnisdatei: <repo>/.dev/audit/trx/E6-F09.trx
+
+Bestanden!   : Fehler:     0, erfolgreich:     2, übersprungen:     0, gesamt:     2, Dauer: 1 s - Obscura.Api.Tests.dll (net10.0)
+```

@@ -1,5 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using Obscura.Api.Accounts;
+using System.Text.RegularExpressions;
 
 namespace Obscura.Api.History;
 
@@ -21,10 +23,14 @@ public sealed record HistoryFilter(
     long? Min,                 // on the absolute amount
     long? Max);
 
-public static class HistoryValidator
+public static partial class HistoryValidator
 {
     public const int DefaultLimit = 20;
     public const int MaxLimit = 100;
+    // long.MaxValue has 19 digits; "100" has 3
+    private const int MaxCursorLength = 20;
+    private const int MaxLimitLength = 3;
+    private const int MaxTimeLength = 64;
 
     // true  -> filter is set, errors empty
     // false -> errors: field name -> message (400 ProblemDetails)
@@ -40,7 +46,7 @@ public static class HistoryValidator
         long? cursor = null;
         if (request.Cursor is not null)
         {
-            if (TryParseDigits(request.Cursor, out var c) && c > 0)
+            if (TryParseDigits(request.Cursor, MaxCursorLength, out var c) && c > 0)
                 cursor = c;
             else
                 errors["cursor"] = ["Invalid cursor."];
@@ -50,7 +56,7 @@ public static class HistoryValidator
         var limit = DefaultLimit;
         if (request.Limit is not null)
         {
-            if (TryParseDigits(request.Limit, out var l) && l is >= 1 and <= MaxLimit)
+            if (TryParseDigits(request.Limit, MaxLimitLength, out var l) && l is >= 1 and <= MaxLimit)
                 limit = (int)l;
             else
                 errors["limit"] = [$"Use a limit from 1 to {MaxLimit}."];
@@ -89,29 +95,40 @@ public static class HistoryValidator
     }
 
     // Digits only: no sign, spaces, separators or exponent; outside long -> false
-    private static bool TryParseDigits(string s, out long value) =>
-        long.TryParse(s, NumberStyles.None, CultureInfo.InvariantCulture, out value);
+    // CHANGED (E6-F04): the raw cap comes first, so an over-long value is never parsed
+    private static bool TryParseDigits(string s, int maxLength, out long value)
+    {
+        value = 0;
+        return s.Length <= maxLength
+            && long.TryParse(s, NumberStyles.None, CultureInfo.InvariantCulture, out value);
+    }
 
     private static long? ParseAmount(string? s, string field, Dictionary<string, string[]> errors)
     {
         if (s is null)
             return null;
-        if (TryParseDigits(s, out var v))
+        if (PiconeroAmount.TryParse(s, out var v))
             return v;
         errors[field] = ["Use an amount in piconero (digits only)."];
         return null;
     }
 
-    // ISO 8601, e.g. 2026-12-01 or 2026-12-01T10:00:00Z
-    // No offset given -> UTC (the server's time zone for history, agreed)
+    // ISO 8601 instant only: date T time to the second, up to 7 fraction digits, Z or ±HH:MM
+    // The shape is checked first, so the parser never sees anything else, then converted to UTC
     private static DateTimeOffset? ParseTime(string? s, string field, Dictionary<string, string[]> errors)
     {
         if (s is null)
             return null;
-        if (DateTimeOffset.TryParse(s, CultureInfo.InvariantCulture,
-                DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var t))
+        // CHANGED
+        if (s.Length <= MaxTimeLength && IsoInstant().IsMatch(s)
+            && DateTimeOffset.TryParse(s, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal, out var t))
             return t;
-        errors[field] = ["Use an ISO 8601 date, e.g. 2026-12-01 or 2026-12-01T10:00:00Z."];
+        // CHANGED
+        errors[field] = ["Use an ISO 8601 time with Z or an offset, e.g. 2026-12-01T10:00:00Z."];
         return null;
     }
+
+    // [0-9], not \d: in .NET \d also matches other scripts' digits (e.g. Arabic-Indic)
+    [GeneratedRegex(@"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})\z")]
+    private static partial Regex IsoInstant();
 }

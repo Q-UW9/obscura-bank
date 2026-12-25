@@ -1,5 +1,6 @@
 using Obscura.Api.Accounts;
 using Obscura.Api.Transfers;
+using static Obscura.Api.Tests.Infrastructure.TestInputs;
 
 namespace Obscura.Api.Tests.Transfers;
 
@@ -48,6 +49,29 @@ public sealed class TransferValidatorTests
         Assert.False(TransferValidator.TryValidate(new TransferRequest(ValidNumber, amount), Max, out var transfer, out var errors));
         Assert.Null(transfer);
         Assert.Equal(["amount"], errors.Keys);
+    }
+
+    // Attack = work before the cap (E6-F03): leading zeros make "1" arbitrarily long
+    // long.TryParse accepts them and reads 1; the raw cap must reject the input first
+    [Fact]
+    // [Trait("Finding", "E6-F03")]
+    public void Amount_OverRawCap_Is400_EvenIfItParsesAsOne()
+    {
+        var request = new TransferRequest(ValidNumber, PaddedAmount(AmountRawCap + 1));
+
+        Assert.False(TransferValidator.TryValidate(request, Max, out var transfer, out var errors));
+        Assert.Null(transfer);
+        Assert.Equal(["amount"], errors.Keys);
+    }
+
+    // Boundary: exactly at the raw cap is still read as 1
+    [Fact]
+    public void Amount_AtRawCap_IsAccepted()
+    {
+        var request = new TransferRequest(ValidNumber, PaddedAmount(AmountRawCap));
+
+        Assert.True(TransferValidator.TryValidate(request, Max, out var transfer, out _));
+        Assert.Equal(1L, transfer?.Amount);
     }
 
     [Theory]

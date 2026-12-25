@@ -51,6 +51,10 @@
     {
       "text": "E5 date picker keyboard-only check passed (Manager's pre-E6 condition)",
       "date": "2026-12-24"
+    },
+    {
+      "text": "E6 burst IV done: D1 (F06, F07), D3 (F09, 16 KB body cap on Kestrel), D4 (415 proof)",
+      "date": "2026-12-25"
     }
   ],
   "features": [
@@ -142,7 +146,7 @@
       "tier": 1,
       "name": "Input validation and safe queries",
       "steps": {
-        "concept": "doing",
+        "concept": "done",
         "note": "doing",
         "code": "doing",
         "test": "todo"
