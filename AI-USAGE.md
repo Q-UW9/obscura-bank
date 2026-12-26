@@ -19,7 +19,7 @@ Obscura Bank is a Web Technologies course project, and it has two learning goals
 | SQL migrations (`db/migrations/`) | Me | Same as C#. |
 | Setup and config (Docker, `dotnet`, `npm`, `appsettings`, `vite.config.ts`, git) | Me | The AI guides me step by step. I run every command myself. |
 | **CSS** (`client/src/**/*.css`) | **AI, directly** | Written into the files by the AI. I review the result in the browser. |
-| **Concept notes** (`docs/notes/E4.md` onwards) | **Me, on paper; AI transcribes** | E4–E5: I write each concept out by hand in my own words. From E6 on: the AI writes the concept text, already in my note format, and I copy it out by hand ("deep-reading", see below). In both cases the AI turns photos of my pages into Markdown without changing or adding content, and lists any mistakes it notices separately for me to fix myself. |
+| **Concept notes** (`docs/notes/E4.md` onwards) | **Me, on paper; AI transcribes** | E4–E5: I write each concept out by hand in my own words. From E6 on: the AI writes the concept text, already in my note format, and I copy it out by hand ("deep-reading", see below). In both cases the AI turns photos of my pages into Markdown without changing or adding content, and lists any mistakes it notices separately for me to fix myself. **Correction 26.12.2026:** none of the E notes is in my own words; see "Deep-reading". |
 | **Docs** (this file, handoff notes, earlier concept notes `E1`–`E3`) | **AI, on request** | Drafted by the AI when I ask, then read and corrected by me. |
 | **Dev script** (`scripts/dev.sh`) | Me until 24.12.2026; **AI, directly** since 25.12.2026 | Bash tooling (start/stop, tests, DB reset, log redaction), no application or security logic. Up to 24.12 I wrote it in paste mode; since 25.12 the AI edits it directly at my request, checks it (`bash -n`, test runs on temporary files) and shows me the diff. |
 
@@ -31,6 +31,8 @@ From E4 on, after the AI has explained a feature's concept, I copy it out by han
 
 **Since 24.12.2026 (from E6 on):** concept, note and practice alternate in short rounds of one or two sections. For each round, the AI writes the concept text in the shape of my notes, and I copy it out by hand before practising exactly those sections. For these notes the wording and structure come from the AI; copying them by hand is how I learn them. The transcription rule is unchanged: no changes or additions, and mistakes are listed separately. The E4 and E5 notes keep the description above.
 
+**Correction (26.12.2026):** "the content, wording and structure stay mine" (06.12.2026) was not accurate. The E4 and E5 notes are handwritten copies of the AI's explanations from the chat, reshaped into note form. Copying by hand is the learning step; the content comes from the AI in every E note.
+
 ## Files written directly by the AI
 
 Newest first. "Rewritten" means the AI replaced the whole file.
@@ -38,6 +40,7 @@ Newest first. "Rewritten" means the AI replaced the whole file.
 | Date | File | What |
 |---|---|---|
 | 26.12.2026 | `README.md` | Edited: new opening with a "Status (December 2026)" section (features done, test counts, E6 audit summary, stack, AI use); removed the outdated "pending the instructor's approval" note; "How I will work" renamed "How I work" |
+| 26.12.2026 | `AI-USAGE.md`, `README.md` | Edited: dated corrections on note provenance (every E note is based on AI explanations; none in my own words) |
 | 25.12.2026 | `scripts/dev.sh` | Edited: `test`, `finding run`, `precommit` and `db reset` take an exclusive lock (`flock` on `.dev/test.lock`), so a second run waits instead of colliding on the shared test database, and names the process holding the lock; programs started by the script (e.g. MSBuild worker nodes) don't inherit the lock; noted in the help text |
 | 25.12.2026 | `docs/notes/E6-tests.md` | Restructured at my request: findings in number order (F01–F12, then M1–M3), each as description → red run(s) → Fix → green run(s); blocks moved whole, no wording changed; one added heading `## F10` (that finding had no description) |
 | 25.12.2026 | `scripts/dev.sh` | Edited: audit commands `finding run <id>` (runs one finding's tests, red or fixed; redacted log under a generated header in `docs/notes/<feature>-tests.md`, TRX result as JSON in `.dev/audit/`; ends with a screen-only summary: per-test result, inventory status, verdict and next step; a rerun with the same result as the last logged run is not appended again), `finding check [--json]` (finding tags in the tests vs the inventory's status column) and `precommit` (tests + lint + tsc, finding check, no `*.bak`, no home path in staged lines) |
