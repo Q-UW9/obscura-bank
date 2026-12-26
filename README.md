@@ -1,14 +1,28 @@
 # Obscura Bank
 
-An educational online banking system with a Monero-style privacy wallet, built to study web application security one feature at a time.
-
-- **Course:** Web Technologies
-- **Category:** Online Banking System
-- **Stack:** React + Vite, React Router, Recharts (client); C# with ASP.NET Core minimal APIs on .NET 10 (API); PostgreSQL with Npgsql + Dapper; REST/JSON
-
-> **Stack revision (Nov 2026).** The first version of this proposal used Node.js + Express for the API. The API is now planned in C# / ASP.NET Core instead, pending the instructor's approval. Features, tiers and the threat model are unchanged. Only the libraries behind them differ.
+An educational online banking app, built security-first: every feature ships with an automated test that performs the attack it is meant to stop. It has a C# / ASP.NET Core API, a React client and a PostgreSQL database.
 
 > **No real money.** The app uses a simulated currency (`XMR-t`) stored in its own database. No real keys, wallets or funds are involved. Connecting to the Monero *stagenet* (a public test network with worthless coins) is an optional Tier 3 extra.
+
+## Status (December 2026)
+
+Tier 1 features E1 to E6 are done and tested. E7 (security headers) and E8 (roles) are next.
+
+What works today:
+
+- **Registration and login:** Argon2id password hashing, and one generic answer for every failed login, so the API never reveals which emails have an account.
+- **Sessions:** hand-built server-side sessions with hashed tokens, `__Host-` cookies, idle and absolute expiry, and rotation at login.
+- **Transfers:** a double-entry ledger that the database itself keeps balanced and append-only. Row locks in a fixed order prevent double-spends and deadlocks. Money is stored as whole integers end to end.
+- **Transaction history:** keyset paging with filters by date, direction and amount.
+- **Input hardening (E6):** every API input has a written rule and a test that proves it. A self-audit found 12 issues (0 High, 6 Medium, 6 Low), and all 12 are fixed. No SQL injection was found. The inventory is in [`docs/notes/E6-inventory.md`](docs/notes/E6-inventory.md).
+
+**Tests:** 452 automated server tests, all passing (25.12.2026). They include 98 attack-payload cases, a scan that fails the build if SQL is ever built from strings, and a check that new endpoints can't skip the input inventory. The tests run against a real PostgreSQL database (xUnit + `WebApplicationFactory`).
+
+**Stack:** C# on .NET 10 with ASP.NET Core minimal APIs; PostgreSQL with Npgsql + Dapper (parameterised SQL, no ORM); React + Vite + TypeScript.
+
+**Built with AI help.** I use Claude as a tutor and pair programmer. [`AI-USAGE.md`](AI-USAGE.md) says exactly who writes what. In short: I type or paste and review all C#, TypeScript and SQL myself, while the AI writes the CSS and drafts the docs.
+
+The project started as my Web Technologies course project at university. The plan below is the original feature roadmap.
 
 ## Overview
 
@@ -26,7 +40,7 @@ Monero is a privacy-focused cryptocurrency, and several of its ideas map well on
 
 A banking app makes the cost of each security mistake easy to picture. A weak password store, a missing CSRF check, or a race between two transfers all have an obvious price.
 
-I plan to use generative AI while building it. To make sure I learn from it, every feature is paired with the concepts it teaches, and a feature only counts as done when I can explain it without the tool.
+I use generative AI while building it. To make sure I learn from it, every feature is paired with the concepts it teaches, and a feature only counts as done when I can explain it without the tool.
 
 ## Feature tiers
 
@@ -184,7 +198,7 @@ docker compose stop                                         # stop the database,
 | Hijacked session goes unnoticed | Audit log, session list with remote logout | B5 |
 | Linking a user's payments by address | One-time subaddresses | B6 |
 
-## How I will work
+## How I work
 
 1. Build Tier 1 first, as a thin version that works end to end.
 2. Read about each feature's concept before generating or writing code.
