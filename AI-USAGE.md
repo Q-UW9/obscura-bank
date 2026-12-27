@@ -39,12 +39,9 @@ Newest first. "Rewritten" means the AI replaced the whole file.
 
 | Date | File | What |
 |---|---|---|
-<<<<<<< HEAD
-| 26.12.2026 | `README.md` | Edited: new opening with a "Status (December 2026)" section (features done, test counts, E6 audit summary, stack, AI use); removed the outdated "pending the instructor's approval" note; "How I will work" renamed "How I work" |
-=======
 | 27.12.2026 | `docs/notes/E6-tests.md` | Reordered at my request: F13 moved before M1–M3 as description → red run → Fix → green run, the integer-rule entry moved under M2; blocks moved whole, no wording changed; added the F13 `### Fix` paragraph the AI had drafted earlier |
 | 27.12.2026 | `docs/notes/E6.md` | Appended section X (After the Audit: one parser per kind, errors per audience, flag tests), transcribed from my handwritten pages copied from AI-drafted text (no content changes) |
->>>>>>> 215ddfa (27.12 - Week 5 :: E6 Checks Before E7: API-Only Error Bodies + One Integer Helper)
+| 26.12.2026 | `README.md` | Edited: new opening with a "Status (December 2026)" section (features done, test counts, E6 audit summary, stack, AI use); removed the outdated "pending the instructor's approval" note; "How I will work" renamed "How I work" |
 | 26.12.2026 | `AI-USAGE.md`, `README.md` | Edited: dated corrections on note provenance (every E note is based on AI explanations; none in my own words) |
 | 25.12.2026 | `scripts/dev.sh` | Edited: `test`, `finding run`, `precommit` and `db reset` take an exclusive lock (`flock` on `.dev/test.lock`), so a second run waits instead of colliding on the shared test database, and names the process holding the lock; programs started by the script (e.g. MSBuild worker nodes) don't inherit the lock; noted in the help text |
 | 25.12.2026 | `docs/notes/E6-tests.md` | Restructured at my request: findings in number order (F01–F12, then M1–M3), each as description → red run(s) → Fix → green run(s); blocks moved whole, no wording changed; one added heading `## F10` (that finding had no description) |
