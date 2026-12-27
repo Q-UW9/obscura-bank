@@ -39,6 +39,7 @@ Newest first. "Rewritten" means the AI replaced the whole file.
 
 | Date | File | What |
 |---|---|---|
+| 27.12.2026 | `scripts/dev.sh` | Edited: `precommit` also fails on leftover merge/rebase conflict markers in staged lines (`<<<<<<<`, `=======`, `>>>>>>>`, `\|\|\|\|\|\|\|`) |
 | 27.12.2026 | `docs/notes/E6-tests.md` | Reordered at my request: F13 moved before M1–M3 as description → red run → Fix → green run, the integer-rule entry moved under M2; blocks moved whole, no wording changed; added the F13 `### Fix` paragraph the AI had drafted earlier |
 | 27.12.2026 | `docs/notes/E6.md` | Appended section X (After the Audit: one parser per kind, errors per audience, flag tests), transcribed from my handwritten pages copied from AI-drafted text (no content changes) |
 | 26.12.2026 | `README.md` | Edited: new opening with a "Status (December 2026)" section (features done, test counts, E6 audit summary, stack, AI use); removed the outdated "pending the instructor's approval" note; "How I will work" renamed "How I work" |

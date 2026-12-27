@@ -40,7 +40,8 @@ Usage: obscura <command> [options]
                            and .dev/audit/<id>.json (e.g. E6-F11, or F11 with a single inventory)
   finding check [--json] [<feature>]
                            tags in code vs the inventory status: active = confirmed, commented = fixed
-  precommit                tests + lint + tsc, finding check, no *.bak, no home path staged: one pass/fail
+  precommit                tests + lint + tsc, finding check, no *.bak, no home path or conflict
+                           marker in staged lines: one pass/fail
 
   test, finding run, precommit and db reset take a lock (.dev/test.lock): a second one waits
   until the first has finished, because all test runs share the database obscura_test
@@ -957,6 +958,16 @@ no_home_in_staged() {
   return 0
 }
 
+# Fails when a staged line is a leftover merge/rebase conflict marker
+# git add marks a conflict as resolved without looking inside the file (seen 27.12.2026 after a rebase)
+# Exactly git's shapes: "<<<<<<< x", ">>>>>>> x", a line of only "=======" (and "||||||| x" from diff3)
+no_conflict_markers_staged() {
+  if git -C "$ROOT" diff --cached -U0 | grep -n -E '^\+(<{7} |>{7} |\|{7} |={7}$)'; then
+    return 1
+  fi
+  return 0
+}
+
 # obscura precommit: everything a session commit needs, one pass/fail
 # The git pre-commit hook can call it
 cmd_precommit() {
@@ -969,6 +980,7 @@ cmd_precommit() {
   step "finding check" "$ROOT" audit_py check
   step "no *.bak files" "$ROOT" no_bak_files
   step "no home path in staged lines" "$ROOT" no_home_in_staged
+  step "no conflict markers in staged lines" "$ROOT" no_conflict_markers_staged
 
   echo
   printf '%s\n' "${results[@]}"
