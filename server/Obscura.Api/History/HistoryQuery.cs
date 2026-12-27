@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Obscura.Api.Accounts;
+using Obscura.Api.Http;
 using System.Text.RegularExpressions;
 
 namespace Obscura.Api.History;
@@ -46,7 +47,8 @@ public static partial class HistoryValidator
         long? cursor = null;
         if (request.Cursor is not null)
         {
-            if (TryParseDigits(request.Cursor, MaxCursorLength, out var c) && c > 0)
+            // CHANGED (E6, note X.1): the one integer helper
+            if (RequestInteger.TryParse(request.Cursor, MaxCursorLength, out var c) && c > 0)
                 cursor = c;
             else
                 errors["cursor"] = ["Invalid cursor."];
@@ -56,7 +58,8 @@ public static partial class HistoryValidator
         var limit = DefaultLimit;
         if (request.Limit is not null)
         {
-            if (TryParseDigits(request.Limit, MaxLimitLength, out var l) && l is >= 1 and <= MaxLimit)
+            // CHANGED (E6, note X.1): the one integer helper
+            if (RequestInteger.TryParse(request.Limit, MaxLimitLength, out var l) && l is >= 1 and <= MaxLimit)
                 limit = (int)l;
             else
                 errors["limit"] = [$"Use a limit from 1 to {MaxLimit}."];
@@ -92,17 +95,6 @@ public static partial class HistoryValidator
 
         filter = new HistoryFilter(cursor, limit, from, to, direction, min, max);
         return true;
-    }
-
-    // Digits only: no sign, spaces, separators or exponent; outside long -> false
-    // CHANGED (E6-F04): the raw cap comes first, so an over-long value is never parsed
-    private static bool TryParseDigits(string s, int maxLength, out long value)
-    {
-        value = 0;
-        return s.Length <= maxLength
-            // NEW (E6-F12): same allowlist as PiconeroAmount - long.TryParse ignores trailing '\0'
-            && s.All(char.IsAsciiDigit)
-            && long.TryParse(s, NumberStyles.None, CultureInfo.InvariantCulture, out value);
     }
 
     private static long? ParseAmount(string? s, string field, Dictionary<string, string[]> errors)

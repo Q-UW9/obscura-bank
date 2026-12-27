@@ -115,12 +115,16 @@ if (app.Environment.IsDevelopment())
         app.Logger);
 }
 
-// NEW (E6, D1): any error response that has no body yet gets a ProblemDetails body
+// CHANGED (E6-F13): any /api error response that has no body yet gets a ProblemDetails body
 // Our own problems already have a body and pass untouched; a bare 400 can only come from the binder,
 // so it gets the one generic detail - never the parser's message or the input
 app.UseStatusCodePages(async statusContext =>
 {
     var http = statusContext.HttpContext;
+    // NEW (E6-F13): ProblemDetails only for our client under /api
+    // Pages and files belong to the browser: they keep a plain status with no body
+    if (!http.Request.Path.StartsWithSegments("/api"))
+        return;
     var problems = http.RequestServices.GetRequiredService<IProblemDetailsService>();
     await problems.WriteAsync(new ProblemDetailsContext
     {

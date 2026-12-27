@@ -65,6 +65,7 @@ One line per topic, for revision. Where each one first came up is in brackets.
 - **`DateTime` kinds and UTC:** `DateTime` has a `Kind` (Utc, Local, Unspecified); Npgsql only accepts `Kind=Utc` for `timestamptz` and reads it back as UTC. `DateTimeOffset.UtcDateTime` gives a UTC `DateTime`. [SessionStore]
 - **`TimeSpan`:** a duration; arithmetic with `DateTime` (`now + timeout`, `now - lastSeen`); written as `"hh:mm:ss"` in config. [SessionOptions]
 - **Property pattern `is { } x`:** matches any non-null value and binds it to `x` in one step: `if (Compute() is { } result) …`. [AuthEndpoints]
+- **Property pattern with a condition `is { Length: > 0 }`:** checks "not null and the property matches" in one test; afterwards the compiler treats the value as non-null. [RequestInteger]
 - **Optional parameters:** `void F(string? token = null)` can be called as `F()`; often combined with named arguments (`F(token: x)`). Java needs overloads for this. [SessionHttpTests]
 - **Integer overflow, `checked` vs `unchecked`:** C# integer arithmetic wraps around silently by default (`long.MaxValue + 1` becomes `long.MinValue`); `checked(...)` or the `CheckForOverflowUnderflow` project setting throws `OverflowException` instead. [AccountRepository]
 - **`?? throw` on a nullable value type:** `long? x … ?? throw …` gives a plain `long`; a broken invariant becomes an exception (500, logged) instead of a misleading response. [AccountEndpoints]
@@ -106,6 +107,7 @@ One line per topic, for revision. Where each one first came up is in brackets.
 - **`Response.Cookies.Append` / `Delete` with `CookieOptions`:** set and expire cookies; a deletion must repeat the same `Path`/`Secure` (and for `__Host-` cookies must be `Secure`), or the browser ignores it. [SessionCookie]
 - **Developer Exception Page:** stack traces only in Development; a security concern if it ever ran in Production. [health check 500]
 - **Structured logging:** message templates with `{Name}` placeholders store values as separate fields. [MigrationRunner]
+- **`PathString` and `StartsWithSegments`:** `Request.Path` is a `PathString`, not a `string`; `StartsWithSegments("/api")` matches `/api` and `/api/x` but not `/apix`, case-insensitive. [Program, F13]
 
 ## Testing (xUnit)
 

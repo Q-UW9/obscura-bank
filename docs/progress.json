@@ -63,6 +63,14 @@
     {
       "text": "Dev script: test-run lock (flock), so parallel test runs wait instead of colliding",
       "date": "2026-12-25"
+    },
+    {
+      "text": "E6 accepted by the Manager (commit 939947a, 452 tests green after a fresh reset)",
+      "date": "2026-12-25"
+    },
+    {
+      "text": "Checks before E7 done: F13 (status pages only on /api), one integer helper + scan rule; 465 tests green",
+      "date": "2026-12-27"
     }
   ],
   "features": [

@@ -1560,6 +1560,78 @@ Ergebnisdatei: <repo>/.dev/audit/trx/E6-F12.trx
 Bestanden!   : Fehler:     0, erfolgreich:    29, übersprungen:     0, gesamt:    29, Dauer: 5 s - Obscura.Api.Tests.dll (net10.0)
 ```
 
+## F13
+
+`ErrorScopeTests`
+
+Error responses outside `/api` get a ProblemDetails body. (D1, side effect of F07)
+
+`UseStatusCodePages` writes ProblemDetails into every bare error response, not only into the API's.
+`GET /history`, `/assets/x.js` and `/apix` answer 404 with `application/problem+json`, a JSON error meant for our client.
+With the SPA fallback planned for production, a missing page or file would show the browser a JSON error instead of a plain 404.
+`ErrorScopeTests.NonApiPath_Is404_WithoutProblemBody` is red for all 3 paths; the guard `UnknownApiPath_Is404Problem` (unknown `/api` paths stay a JSON 404) is green.
+
+## E6-F13 · 27.12.2026 15:09 · failed: 3 failed, 0 passed of 3 · commit 3259441 + uncommitted changes
+
+```text
+  Wiederherzustellende Projekte werden ermittelt...
+  Alle Projekte sind für die Wiederherstellung auf dem neuesten Stand.
+  Obscura.Api -> <repo>/server/Obscura.Api/bin/Debug/net10.0/Obscura.Api.dll
+  Obscura.Api.Tests -> <repo>/server/Obscura.Api.Tests/bin/Debug/net10.0/Obscura.Api.Tests.dll
+Testlauf für "<repo>/server/Obscura.Api.Tests/bin/Debug/net10.0/Obscura.Api.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+[xUnit.net 00:00:00.75]     Obscura.Api.Tests.Http.ErrorScopeTests.NonApiPath_Is404_WithoutProblemBody(path: "/history") [FAIL]
+[xUnit.net 00:00:00.76]     Obscura.Api.Tests.Http.ErrorScopeTests.NonApiPath_Is404_WithoutProblemBody(path: "/assets/x.js") [FAIL]
+[xUnit.net 00:00:00.76]     Obscura.Api.Tests.Http.ErrorScopeTests.NonApiPath_Is404_WithoutProblemBody(path: "/apix") [FAIL]
+  Fehler Obscura.Api.Tests.Http.ErrorScopeTests.NonApiPath_Is404_WithoutProblemBody(path: "/history") [264 ms]
+  Fehlermeldung:
+   Assert.NotEqual() Failure: Strings are equal
+Expected: Not "application/problem+json"
+Actual:       "application/problem+json"
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Http.ErrorScopeTests.NonApiPath_Is404_WithoutProblemBody(String path) in <repo>/server/Obscura.Api.Tests/Http/ErrorScopeTests.cs:line 47
+--- End of stack trace from previous location ---
+  Fehler Obscura.Api.Tests.Http.ErrorScopeTests.NonApiPath_Is404_WithoutProblemBody(path: "/assets/x.js") [2 ms]
+  Fehlermeldung:
+   Assert.NotEqual() Failure: Strings are equal
+Expected: Not "application/problem+json"
+Actual:       "application/problem+json"
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Http.ErrorScopeTests.NonApiPath_Is404_WithoutProblemBody(String path) in <repo>/server/Obscura.Api.Tests/Http/ErrorScopeTests.cs:line 47
+--- End of stack trace from previous location ---
+  Fehler Obscura.Api.Tests.Http.ErrorScopeTests.NonApiPath_Is404_WithoutProblemBody(path: "/apix") [2 ms]
+  Fehlermeldung:
+   Assert.NotEqual() Failure: Strings are equal
+Expected: Not "application/problem+json"
+Actual:       "application/problem+json"
+  Stapelverfolgung:
+     at Obscura.Api.Tests.Http.ErrorScopeTests.NonApiPath_Is404_WithoutProblemBody(String path) in <repo>/server/Obscura.Api.Tests/Http/ErrorScopeTests.cs:line 47
+--- End of stack trace from previous location ---
+Ergebnisdatei: <repo>/.dev/audit/trx/E6-F13.trx
+
+Fehler!      : Fehler:     3, erfolgreich:     0, übersprungen:     0, gesamt:     3, Dauer: 285 ms - Obscura.Api.Tests.dll (net10.0)
+```
+
+### Fix
+
+- The `UseStatusCodePages` handler returns early unless `Request.Path.StartsWithSegments("/api")`
+- Non-API errors keep their status with no body and no `Content-Type`; unknown `/api` paths still get a ProblemDetails 404
+	=> `StartsWithSegments` compares whole segments, so `/apix` is not an API path
+
+## E6-F13 · 27.12.2026 15:19 · passed: 0 failed, 3 passed of 3 · commit 3259441 + uncommitted changes
+
+```text
+  Wiederherzustellende Projekte werden ermittelt...
+  Alle Projekte sind für die Wiederherstellung auf dem neuesten Stand.
+  Obscura.Api -> <repo>/server/Obscura.Api/bin/Debug/net10.0/Obscura.Api.dll
+  Obscura.Api.Tests -> <repo>/server/Obscura.Api.Tests/bin/Debug/net10.0/Obscura.Api.Tests.dll
+Testlauf für "<repo>/server/Obscura.Api.Tests/bin/Debug/net10.0/Obscura.Api.Tests.dll" (.NETCoreApp,Version=v10.0)
+Insgesamt 1 Testdateien stimmten mit dem angegebenen Muster überein.
+Ergebnisdatei: <repo>/.dev/audit/trx/E6-F13.trx
+
+Bestanden!   : Fehler:     0, erfolgreich:     3, übersprungen:     0, gesamt:     3, Dauer: 293 ms - Obscura.Api.Tests.dll (net10.0)
+```
+
 ## M1
 
 The inventory of every input. (M1)
@@ -1585,6 +1657,13 @@ An exception needs an allow-list entry with its reason, keyed by file and exact 
 Two extra tests keep the guard rail honest: the scan must cover every repository, and every parameterised SQL, arithmetic inside SQL text and comments are not.
 It cannot prove absence (SQL built in another file and passed in slips past), so the grep stays in the inventory as backup; its run found 10 hits projects-wide, none of them SQL.
 `SqlSourceScanTests` is green for all 11 cases, with no finding.
+
+### Integer rule (27.12.2026)
+
+F12 is now a general rule: every integer from a request goes through one helper, `RequestInteger.TryParse` (raw cap -> ASCII digits only -> `long.TryParse`).
+`SqlSourceScanTests.IntegersAreParsedOnlyByTheHelper` scans every API file and fails on any other integer `Parse` / `TryParse`.
+Its first run was red with 3 hits: the two old parsers (`PiconeroAmount`, `HistoryValidator`) and `GetUserId`, which parses our own user-id claim and is allow-listed next to `PasswordHasher`.
+After the refactor all 19 scan tests are green and no behaviour changed.
 
 ## M3
 

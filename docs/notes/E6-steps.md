@@ -1,8 +1,8 @@
 # E6 steps: Input validation and safe queries
 
-State: 25.12.2026. **20 steps: 19 done, 1 in progress (wrap-up).**
-Committed: `c1788e6`, `78350f6`, `19d54d1`; burst VI, M1–M3 and the wrap-up go into the next session commit. Commits: once per work session.
-Server tests: 452 green (342 + 98 payload + 11 source-scan + 1 drift test); `obscura finding check`: ok (F01–F12 all fixed). Finding runs: `obscura finding run Fnn` (log in `E6-tests.md`).
+State: 27.12.2026. **22 steps: all done.** E6 accepted by the Manager (25.12.2026); steps 21–22 are the Manager's checks before E7.
+Committed: `c1788e6`, `78350f6`, `19d54d1`, `939947a`. Commits: once per work session.
+Server tests: 465 green (452 + 5 in `ErrorScopeTests` + 8 in the integer scan); `obscura finding check`: ok (F01–F13 all fixed). Finding runs: `obscura finding run Fnn` (log in `E6-tests.md`).
 
 | # | Step | Status | Covers | Proof |
 |---|---|---|---|---|
@@ -25,7 +25,9 @@ Server tests: 452 green (342 + 98 payload + 11 source-scan + 1 drift test); `obs
 | 17 | Note Part 2 (VII–IX) | ✅ 25.12 | — | `docs/notes/E6.md` VII–IX; transcription approved 25.12 |
 | 18 | Payload tests | ✅ 25.12 | M3 | `Http/PayloadTests` (98 cases, green: only emails reach SQL as text, stored literally; everything else is typed first) |
 | 19 | Source-scanning test + inventory finished | ✅ 25.12 | M2, M1 | `Security/SqlSourceScanTests` (11 green); inventory final pass: every row with a green proving test; drift test `Security/InventoryDriftTests` (green) |
-| 20 | Wrap-up | ◐ 25.12: CLAUDE.md status, progress map, handoff written; session commit + Manager acceptance open | all | `docs/handoff/2026-12-25-e6-done.md` (D/M → commit table) |
+| 20 | Wrap-up | ✅ 25.12 (accepted 25.12, commit `939947a`) | all | `docs/handoff/2026-12-25-e6-done.md` (D/M → commit table) |
+| 21 | Section X + F13: status pages only on `/api` | ✅ 27.12 | D1 (F07 side effect) | `docs/notes/E6.md` X; `Http/ErrorScopeTests` (non-API 404 without body; unknown `/api` path stays JSON 404) |
+| 22 | One integer helper + M2 scan extension | ✅ 27.12 | F12 rule (Manager 25.12) | `Http/RequestInteger.TryParse` used by `PiconeroAmount` and the history validator; `SqlSourceScanTests.IntegersAreParsedOnlyByTheHelper` + 7 self-tests (red first: 3 hits, incl. `GetUserId`, allow-listed as our own claim) |
 
 ✅ done · ◐ in progress · ○ open
 
@@ -45,6 +47,7 @@ Server tests: 452 green (342 + 98 payload + 11 source-scan + 1 drift test); `obs
 | F10 | two session cookies → unauthenticated | 15 | fixed |
 | F11 | from/to strict ISO 8601 | 13 | fixed |
 | F12 | trailing NUL accepted in numbers (`long.TryParse`) | 16 | fixed |
+| F13 | status pages wrote ProblemDetails outside `/api` | 21 | fixed |
 
 ## Decisions
 
