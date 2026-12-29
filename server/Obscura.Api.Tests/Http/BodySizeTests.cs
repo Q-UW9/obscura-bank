@@ -61,6 +61,16 @@ public sealed class BodySizeTests : IAsyncLifetime
         Assert.Equal(0L, await _db.DataSource.CountAsync("SELECT count(*) FROM users"));
     }
 
+    // NEW (E7, H2): the 413 comes from our body middleware, deep in the pipeline - it still carries the API policy
+    [Fact]
+    public async Task BodyOverCap_413_CarriesTheApiPolicy()
+    {
+        var response = await RegisterWithBodyOfAsync(BodyCap + 1, chunked: false);
+
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
+        Assert.Equal("default-src 'none'; frame-ancestors 'none'", response.SingleHeader("Content-Security-Policy"));
+    }
+
     // A syntactically valid register body of exactly `size` bytes (ASCII, so chars = bytes)
     private Task<HttpResponseMessage> RegisterWithBodyOfAsync(int size, bool chunked)
     {

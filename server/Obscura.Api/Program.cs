@@ -7,6 +7,7 @@ using Obscura.Api.Accounts;
 using Obscura.Api.Auth;
 using Obscura.Api.Data;
 using Obscura.Api.History;
+using Obscura.Api.Http;
 using Obscura.Api.Security;
 using Obscura.Api.Sessions;
 using Obscura.Api.Transfers;
@@ -114,6 +115,12 @@ if (app.Environment.IsDevelopment())
         app.Services.GetRequiredService<TimeProvider>(),
         app.Logger);
 }
+
+// NEW (E7, H2): security headers on every response - first, so nothing can answer before it
+app.UseSecurityHeaders();
+// NEW (E7, H2): an unhandled exception becomes a 500 ProblemDetails, never the exception's message
+// Uses the AddProblemDetails writer registered above
+app.UseExceptionHandler();
 
 // CHANGED (E6-F13): any /api error response that has no body yet gets a ProblemDetails body
 // Our own problems already have a body and pass untouched; a bare 400 can only come from the binder,

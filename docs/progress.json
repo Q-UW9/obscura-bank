@@ -179,10 +179,18 @@
       "tier": 1,
       "name": "Security headers",
       "steps": {
-        "concept": "todo",
-        "note": "todo",
-        "code": "todo",
-        "test": "todo"
+        "concept": "doing",
+        "note": "doing",
+        "code": "doing",
+        "test": "doing"
+      },
+      "by": {
+        "concept": "claude",
+        "note": "claude"
+      },
+      "burstBy": {
+        "II/practice": "claude",
+        "II/note": "claude"
       }
     },
     {
@@ -617,6 +625,18 @@
       "date": "2026-12-25",
       "by": "claude",
       "feature": "E6"
+    },
+    {
+      "text": "Security headers from one hand-written middleware (added on response start, so they survive error pages); strict CSP per audience, enforced from the start; the API also serves the built client with a JSON 404 for unknown /api paths; HSTS outside Development only, never on localhost",
+      "date": "2026-12-28",
+      "by": "claude",
+      "feature": "E7"
+    },
+    {
+      "text": "Proof: a header test over every response kind, a response-headers section in the inventory with a drift test, ESLint rules against raw HTML injection and eval, and a manual browser check in two browsers with a clean console",
+      "date": "2026-12-28",
+      "by": "claude",
+      "feature": "E7"
     }
   ],
   "open": [

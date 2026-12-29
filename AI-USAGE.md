@@ -39,6 +39,12 @@ Newest first. "Rewritten" means the AI replaced the whole file.
 
 | Date | File | What |
 |---|---|---|
+| 29.12.2026 | `docs/notes/E7.md`, `docs/notes/E7-steps.md` | Transcribed: sections III–IV and their I.Q. from my handwritten E7 notes, copied from AI-drafted text (no content changes); the burst II note step now says "transcribed, to be checked" |
+| 29.12.2026 | `docs/notes/STEPS-FORMAT.md`, `docs/notes/E7-steps.md` | Created: the format of the per-feature steps files (one section per burst, checklists), read by the progress pane. Converted: the E7 step table to that format (same steps and statuses; inventory and browser check now listed under burst V) |
+| 29.12.2026 | `docs/notes/E7-steps.md` | Created: E7 step list (5 bursts: concept, note and practice per burst, status, decision covered and proof per step), from the E7 start handoff and the burst plan |
+| 29.12.2026 | `docs/notes/E7-tests.md` | Edited: appended the lint-rule table (line → rule → what it catches) under Burst 1, marked "AI-generated"; added one line under "Purpose" defining that marker; replaced the home paths in the pasted lint log with `<repo>` |
+| 29.12.2026 | `docs/notes/E7.md` | Transcribed: the rest of section II and the I.Q. from my handwritten E7 notes, copied from AI-drafted text (no content changes) |
+| 28.12.2026 | `docs/notes/E7.md` | Transcribed from my handwritten E7 notes, sections I–II (part), copied from AI-drafted text (no content changes) |
 | 27.12.2026 | `scripts/dev.sh` | Edited: `precommit` also fails on leftover merge/rebase conflict markers in staged lines (`<<<<<<<`, `=======`, `>>>>>>>`, `\|\|\|\|\|\|\|`) |
 | 27.12.2026 | `docs/notes/E6-tests.md` | Reordered at my request: F13 moved before M1–M3 as description → red run → Fix → green run, the integer-rule entry moved under M2; blocks moved whole, no wording changed; added the F13 `### Fix` paragraph the AI had drafted earlier |
 | 27.12.2026 | `docs/notes/E6.md` | Appended section X (After the Audit: one parser per kind, errors per audience, flag tests), transcribed from my handwritten pages copied from AI-drafted text (no content changes) |
