@@ -25,7 +25,10 @@ usage() {
   cat <<'EOF'
 Usage: obscura <command> [options]
 
+  doctor                   is this machine ready? checks tools, Docker access, packages, ports (changes nothing)
   run [--bg]               DB, then API + Vite in new tabs (--bg: in the background)
+  serve                    like production: build the client into wwwroot, the API serves it with the real CSP
+                           (this terminal, Ctrl+C stops it; no Vite, so rerun it after a client change)
   stop                     stop API + Vite, then the DB container
   status                   DB, API, Vite and the health check through the proxy
   logs api|web             follow a log file (after run --bg)
@@ -235,6 +238,26 @@ cmd_run() {
   echo "App: http://localhost:$WEB_PORT  (API: http://localhost:$API_PORT)"
 }
 
+# obscura serve: the built client, served by the API on one origin with the real headers (E7)
+# Vite's dev server sends no CSP, so only this shows whether the client runs under it
+cmd_serve() {
+  [ $# -eq 0 ] || die "usage: obscura serve"
+
+  # Without this outDir the build lands in client/dist and the API would serve an old client or none
+  grep -q 'Obscura.Api/wwwroot' "$ROOT/client/vite.config.ts" \
+    || die "client/vite.config.ts doesn't build into server/Obscura.Api/wwwroot (build.outDir)"
+
+  db_up
+  ensure_port_free "$API_PORT" API
+
+  # Build first: the API looks for wwwroot only once, at startup
+  (cd "$ROOT/client" && npm run build) || die "client build failed - not starting the API"
+
+  echo "App: http://localhost:$API_PORT  (built client, real CSP - Ctrl+C stops it)"
+  cd "$ROOT/server"
+  exec dotnet run --project Obscura.Api --launch-profile http
+}
+
 # Ends a whole process group (from start_bg), waits up to ~5 s, then SIGKILL
 stop_group() {
   local pgid="$1"
@@ -330,6 +353,119 @@ cmd_status() {
     echo "health: ok through the Vite proxy -> $body"
   else
     echo "health: FAILED ($url) - $body"
+    return 1
+  fi
+}
+
+# One line per check of `obscura doctor`; a failed one also prints how to fix it
+# failed is the caller's local (bash scoping is dynamic)
+doc_ok() { echo "  ok    $1"; }
+doc_warn() { printf '  warn  %s\n        -> %s\n' "$1" "$2"; }
+doc_fail() {
+  printf '  FAIL  %s\n        -> %s\n' "$1" "$2"
+  failed=1
+}
+
+# Docker: installed, Compose plugin, and may this user talk to the daemon?
+doctor_docker() {
+  if ! command -v docker >/dev/null; then
+    doc_fail "docker: not installed" "install Docker Engine: https://docs.docker.com/engine/install/"
+    return 0
+  fi
+
+  if docker compose version >/dev/null 2>&1; then
+    doc_ok "docker compose: $(docker compose version --short)"
+  else
+    doc_fail "docker compose: plugin missing" "install the package docker-compose-plugin (or docker-compose-v2)"
+  fi
+
+  # LC_ALL=C: the two error cases are told apart by their English text
+  local out user
+  user="$(id -un)"
+  if out="$(LC_ALL=C docker info --format '{{.ServerVersion}}' 2>&1)"; then
+    doc_ok "docker daemon: $out"
+  elif [[ "$out" != *"permission denied"* ]]; then
+    doc_fail "docker daemon: not reachable" "sudo systemctl enable --now docker"
+  elif id -nG "$user" | tr ' ' '\n' | grep -qx docker; then
+    # id with a name reads the group database, not this session's groups
+    doc_fail "docker daemon: permission denied, but $user is in the group docker" \
+      "log out of the desktop and back in (groups are read at login)"
+  else
+    doc_fail "docker daemon: permission denied, $user is not in the group docker" \
+      "sudo usermod -aG docker $user, then log out and back in (the group is root-equivalent)"
+  fi
+}
+
+# obscura doctor: is this machine ready for the project? For a fresh clone
+# Read-only: installs, starts and changes nothing. Exit code 0 only without a FAIL
+cmd_doctor() {
+  [ $# -eq 0 ] || die "usage: obscura doctor"
+  local failed=0 tool v major minor
+
+  echo "Tools"
+  # What this script itself calls
+  for tool in git curl ss flock setsid python3; do
+    command -v "$tool" >/dev/null || doc_fail "$tool: not found" "install it with your package manager"
+  done
+
+  # net10.0 in the .csproj files needs an SDK 10.x; a runtime alone can't build
+  if ! command -v dotnet >/dev/null; then
+    doc_fail ".NET SDK: not installed" "install the .NET 10 SDK: https://dotnet.microsoft.com/download"
+  elif v="$(dotnet --list-sdks | grep -oP '^10\.\S+' | tail -n 1)"; then
+    doc_ok ".NET SDK: $v"
+  else
+    doc_fail ".NET SDK: no 10.x found" "install the .NET 10 SDK: https://dotnet.microsoft.com/download"
+  fi
+
+  # Lowest version all client packages accept: react-router >= 22.22, eslint not 23
+  if ! command -v node >/dev/null || ! command -v npm >/dev/null; then
+    doc_fail "node/npm: not found" "install Node.js 24"
+  else
+    v="$(node --version)"
+    IFS=. read -r major minor _ <<<"${v#v}"
+    if [ "$major" -ge 24 ] || { [ "$major" -eq 22 ] && [ "$minor" -ge 22 ]; }; then
+      doc_ok "node: $v"
+    else
+      doc_fail "node: $v is not supported" "install Node.js 24 (or 22.22 and later 22.x)"
+    fi
+  fi
+
+  doctor_docker
+
+  command -v xfce4-terminal >/dev/null ||
+    doc_warn "xfce4-terminal: not found" "optional: obscura run then starts everything in the background"
+
+  echo "Project"
+  if [ -f "$ROOT/client/node_modules/.package-lock.json" ]; then
+    doc_ok "client packages: installed"
+  else
+    doc_fail "client packages: missing" "(cd \"$ROOT/client\" && npm ci)"
+  fi
+
+  echo "Ports"
+  local port
+  for port in "$API_PORT" "$WEB_PORT"; do
+    if [ -z "$(ss -ltnH "sport = :$port")" ]; then
+      doc_ok "$port: free"
+    else
+      doc_warn "$port: in use" "fine if obscura is running; otherwise obscura run asks before stopping the owner"
+    fi
+  done
+
+  # 5432 is only fine when our own container holds it: a host PostgreSQL would block it
+  if [ -z "$(ss -ltnH "sport = :5432")" ]; then
+    doc_ok "5432: free"
+  elif [ "$(docker inspect -f '{{.State.Status}}' "$DB_CONTAINER" 2>/dev/null)" = running ]; then
+    doc_ok "5432: used by $DB_CONTAINER"
+  else
+    doc_fail "5432: used by another program" "stop it, often a local PostgreSQL: sudo systemctl stop postgresql"
+  fi
+
+  echo
+  if [ "$failed" -eq 0 ]; then
+    echo "Ready. Next: obscura test"
+  else
+    echo "Not ready: fix the FAIL lines, then run obscura doctor again"
     return 1
   fi
 }
@@ -531,6 +667,11 @@ cmd_users() {
 # The paths come from $ROOT and $HOME, so nothing personal is written in this script
 cmd_redact() {
   [ $# -le 1 ] || die "usage: obscura redact [<file>]"
+
+  # No file and no pipe: stdin is the keyboard, perl would wait for typing and look stuck
+  if [ $# -eq 0 ] && [ -t 0 ]; then
+    die "nothing to redact - give a file (obscura redact docs/notes/E7-tests.md) or pipe into it"
+  fi
 
   # Pipe: line by line, no terminal wrapping to worry about
   # \Q…\E: the paths are matched literally, not as regex
@@ -998,7 +1139,9 @@ main() {
   shift || true
 
   case "$cmd" in
+    doctor) cmd_doctor "$@" ;;
     run)    cmd_run "$@" ;;
+    serve)  cmd_serve "$@" ;;
     stop)   cmd_stop "$@" ;;
     status) cmd_status "$@" ;;
     logs)   cmd_logs "$@" ;;

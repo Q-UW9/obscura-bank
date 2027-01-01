@@ -77,8 +77,12 @@ builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadReq
 // NEW (E6, D3): the request body cap, for every request
 // With Content-Length, Kestrel rejects as soon as reading starts; chunked is cut off while reading
 const long MaxRequestBodyBytes = 16 * 1024;
-builder.WebHost.ConfigureKestrel(kestrel => kestrel.Limits.MaxRequestBodySize = MaxRequestBodyBytes);
-
+// CHANGED (E7, H6): also no "Server: Kestrel" header - it names the software to look up vulnerabilities for
+builder.WebHost.ConfigureKestrel(kestrel =>
+{
+    kestrel.Limits.MaxRequestBodySize = MaxRequestBodyBytes;
+    kestrel.AddServerHeader = false;
+});
 
 // All SQL for sessions. Stateless (pooled connection per call)
 // A singleton like the others
@@ -145,6 +149,38 @@ app.UseStatusCodePages(async statusContext =>
         },
     });
 });
+
+// NEW (E7, H1, H6): the built client (wwwroot) and its cache rules, shared by the files and the fallback
+// - /assets/* carry a content hash in their name: a changed file gets a new name, so a copy never goes stale
+// - index.html names the current assets: stored, but revalidated before every use
+var clientFiles = new StaticFileOptions
+{
+    OnPrepareResponse = file =>
+    {
+        if (file.Context.Request.Path.StartsWithSegments("/assets"))
+            file.Context.Response.Headers.CacheControl = "public, max-age=31536000, immutable";
+        else if (file.File.Name == "index.html")
+            file.Context.Response.Headers.CacheControl = "no-cache";
+    },
+};
+// CHANGED (E7, H1): a page route (/, /history) exists only in React Router, so it gets index.html
+// Not an endpoint on purpose: a catch-all endpoint also catches wrong methods and content types,
+// which turned the 405 and 415 of real /api endpoints into 404
+// Skipped: real endpoints, /api (stays a JSON 404) and anything with a file extension (stays a plain 404)
+app.Use(async (http, next) =>
+{
+    var request = http.Request;
+    var isPage = (HttpMethods.IsGet(request.Method) || HttpMethods.IsHead(request.Method))
+        && http.GetEndpoint() is null
+        && !request.Path.StartsWithSegments("/api")
+        && !Path.HasExtension(request.Path.Value);
+    if (isPage)
+        request.Path = "/index.html";
+    await next(http);
+});
+// Before the body limit and authentication: a file needs neither,
+// and authentication would look up the session in the database for every asset
+app.UseStaticFiles(clientFiles);
 
 // NEW (E6, D3): read the body once, up front, so Kestrel's limit fires here and not inside the JSON binder
 // (the binder would treat it as a lost connection, with no 413)

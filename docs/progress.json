@@ -190,7 +190,12 @@
       },
       "burstBy": {
         "II/practice": "claude",
-        "II/note": "claude"
+        "II/note": "claude",
+        "III/note": "claude",
+        "III/practice": "claude",
+        "IV/concept": "claude",
+        "IV/note": "claude",
+        "IV/practice": "claude"
       }
     },
     {

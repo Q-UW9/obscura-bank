@@ -8,3 +8,4 @@ docs/handoff/
 REVISION.md
 docs/ss/
 *.bak
+server/Obscura.Api/wwwroot/

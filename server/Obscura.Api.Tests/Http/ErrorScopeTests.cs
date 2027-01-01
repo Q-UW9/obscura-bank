@@ -5,7 +5,7 @@ namespace Obscura.Api.Tests.Http;
 
 // Error format per audience (E6, the Manager's check before E7; finding F13)
 // ProblemDetails is for our JS client under /api; page paths and files belong to the browser
-// The API serves no pages or files yet, so both answer 404 - what differs is the body's format
+// The tests run without a client build, so both answer 404 - what differs is the body's format
 [Collection(DatabaseCollection.Name)]
 public sealed class ErrorScopeTests : IAsyncLifetime
 {

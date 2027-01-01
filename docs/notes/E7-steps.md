@@ -31,20 +31,20 @@ Covers: H2, H3, H5
 
 ## Burst III: Framing and Clickjacking, The Other Headers
 Covers: H6
-- [ ] **concept**: V. Framing and Clickjacking (`frame-ancestors`, `X-Frame-Options`), VI. The Other Headers
-- [ ] **note**: `docs/notes/E7.md` V–VI
-- [ ] **practice**: the other headers
+- [x] **concept** (31.12): V. Framing and Clickjacking (`frame-ancestors`, `X-Frame-Options`), VI. The Other Headers
+- [x] **note** (01.01): `docs/notes/E7.md` V–VI (transcribed, checked)
+- [x] **practice** (01.01): the other headers
   - `nosniff`, `Referrer-Policy`, `Permissions-Policy` (Chromium-recognised features only, `clipboard-write=(self)`), COOP, CORP, `X-Frame-Options: DENY` in the middleware
   - `AddServerHeader = false`; no `X-XSS-Protection`, no COEP
   - a test per header
 
 ## Burst IV: Serving the Client, Caching
 Covers: H1, H4, tooling
-- [ ] **concept**: VII. Serving the Client (static files, SPA fallback, `/api` catch-all, `wwwroot`, Vite build options), VIII. Caching
-- [ ] **note**: `docs/notes/E7.md` VII–VIII
-- [ ] **practice**: production serving + caching
+- [x] **concept** (01.01): VII. Serving the Client (static files, SPA fallback, `/api` catch-all, `wwwroot`, Vite build options), VIII. Caching
+- [ ] ◐ **note**: `docs/notes/E7.md` VII–VIII (transcribed, to be checked by me)
+- [x] **practice** (01.01): production serving + caching
   - Vite `build.outDir` → `server/Obscura.Api/wwwroot` (git-ignored), `emptyOutDir: true`, `assetsInlineLimit: 0` (my config)
-  - `UseStaticFiles` + `MapFallbackToFile("index.html")` + JSON-404 catch-all `/api/{**rest}`
+  - `UseStaticFiles` + page fallback as a middleware (GET/HEAD, no endpoint matched, not `/api`, no file extension → `index.html`); the planned `MapFallbackToFile` + catch-all `/api/{**rest}` turned 415 and 405 into 404 (details: `E7-tests.md`, Burst 4, Round 2)
   - fixture web-root tests: `/`, `/history` → `index.html`; missing `/assets/x.js` → 404; unknown `/api`, any method → JSON 404; pages and static files carry the page headers
   - caching via `StaticFileOptions.OnPrepareResponse` (`no-cache` on `index.html`, `immutable` on hashed assets); `no-store` on `/api` in the middleware
   - `obscura serve` (AI-written in `dev.sh`)

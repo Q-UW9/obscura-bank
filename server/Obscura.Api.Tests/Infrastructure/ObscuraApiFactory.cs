@@ -20,6 +20,9 @@ public sealed class ObscuraApiFactory : WebApplicationFactory<Program>
         // and no dev connection strings
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:Obscura", DatabaseFixture.ConnectionString);
+        // NEW (E7): never the real wwwroot - results must not depend on whether a client build exists here
+        // The folder doesn't exist on purpose; ClientServingTests sets its own fake build
+        builder.UseWebRoot(Path.Combine(AppContext.BaseDirectory, "no-client-build"));
 
         // Replacing the real clock
         // Program.cs - TimeProvider.System

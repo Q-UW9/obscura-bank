@@ -39,6 +39,11 @@ Newest first. "Rewritten" means the AI replaced the whole file.
 
 | Date | File | What |
 |---|---|---|
+| 01.01.2027 | `scripts/dev.sh` | Added: `serve`, also in the README command table (builds the client into `wwwroot` and lets the API serve it, to check the client under the real security headers) |
+| 01.01.2027 | `docs/notes/E7.md`, `docs/notes/E7-steps.md` | Transcribed: sections VII–VIII and their I.Q. from my handwritten E7 notes, copied from AI-drafted text (no content changes); the burst IV note step now says "transcribed, to be checked" |
+| 01.01.2027 | `scripts/dev.sh` | Changed: `redact` without a file or a pipe stops with a usage message instead of waiting for input |
+| 31.12.2026 | `docs/notes/E7.md`, `docs/notes/E7-steps.md` | Transcribed: sections V–VI and their I.Q. from my handwritten E7 notes, copied from AI-drafted text (no content changes); the burst III note step now says "transcribed, to be checked" |
+| 31.12.2026 | `scripts/dev.sh`, `README.md` | Added: `doctor` (read-only check of tools, Docker access, client packages and ports, with a fix per problem). README: setup steps and command table updated |
 | 29.12.2026 | `docs/notes/E7.md`, `docs/notes/E7-steps.md` | Transcribed: sections III–IV and their I.Q. from my handwritten E7 notes, copied from AI-drafted text (no content changes); the burst II note step now says "transcribed, to be checked" |
 | 29.12.2026 | `docs/notes/STEPS-FORMAT.md`, `docs/notes/E7-steps.md` | Created: the format of the per-feature steps files (one section per burst, checklists), read by the progress pane. Converted: the E7 step table to that format (same steps and statuses; inventory and browser check now listed under burst V) |
 | 29.12.2026 | `docs/notes/E7-steps.md` | Created: E7 step list (5 bursts: concept, note and practice per burst, status, decision covered and proof per step), from the E7 start handoff and the burst plan |

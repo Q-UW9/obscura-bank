@@ -124,8 +124,8 @@ Local development only. The database credentials in `docker-compose.yml` are dev
 ### Prerequisites
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download)
-- Node.js 24 with npm
-- Docker with the Compose plugin (`docker compose`)
+- Node.js 24 with npm (22.22 or a later 22.x also works; 23 does not)
+- Docker with the Compose plugin (`docker compose`), usable without `sudo`: `sudo usermod -aG docker $USER`, then log out and back in. Members of the `docker` group effectively have root access.
 - For the dev script: Linux with bash. Opening the API and Vite in terminal tabs needs `xfce4-terminal`; without it the script runs them in the background instead.
 
 ### First time
@@ -133,10 +133,14 @@ Local development only. The database credentials in `docker-compose.yml` are dev
 ```bash
 git clone <this repository>
 cd <repository folder>
-(cd client && npm install)
+(cd client && npm ci)
+scripts/dev.sh doctor    # checks this machine, prints a fix for every problem
+scripts/dev.sh test      # all tests, lint and type check
 ```
 
-The first `docker compose up` creates a PostgreSQL 18 container with two databases: `obscura` (development) and `obscura_test` (wiped and rebuilt by the tests). The data lives in a Docker volume and survives restarts.
+`doctor` changes nothing and exits with 0 only when everything needed is there. The first `test` run is slower: it downloads the PostgreSQL image and the .NET packages.
+
+The first start of the database creates a PostgreSQL 18 container with two databases: `obscura` (development) and `obscura_test` (wiped and rebuilt by the tests). The data lives in a Docker volume and survives restarts.
 
 ### With the dev script
 
@@ -148,12 +152,16 @@ scripts/dev.sh run       # database, then API + Vite in new terminal tabs
 
 | Command | What it does |
 |---|---|
+| `doctor` | Checks whether this machine is ready: tools and versions, Docker access, client packages, ports. Read-only. |
 | `run [--bg]` | Starts the database and waits until it is healthy, then the API and Vite in new terminal tabs. `--bg` runs both in the background instead (logs in `.dev/logs/`). If port 5203 or 5173 is taken, it asks before stopping the process using it. |
+| `serve` | Like production: builds the client and lets the API serve it on port 5203 with the real security headers. Ctrl+C stops it. |
 | `stop` | Stops Vite, the API and the database container. Data is kept. |
 | `status` | Shows the state of each part and checks the whole chain (browser → Vite → API → PostgreSQL) through `/api/health/db`. Exit code 0 only when that check passes. |
 | `logs api\|web` | Follows the log of a part started with `run --bg`. |
 | `db shell [--test]` | Opens `psql` inside the database container, for `obscura` (or `obscura_test`). No local `psql` needed. |
-| `test [--filter <expr>]` | Starts the database if needed, then runs all tests (`dotnet test`), optionally filtered. |
+| `db reset` | Wipes the development database after asking. The next API start rebuilds it with demo data. |
+| `test [--server\|--client] [--filter <expr>]` | Server: starts the database if needed and runs `dotnet test`. Client: ESLint and `tsc -b`. Both by default; `--filter` runs only matching server tests. |
+| `precommit` | All tests and checks that must pass before a commit. |
 
 The app is then at <http://localhost:5173>. In a terminal tab, Ctrl+C stops a part and ↑ Enter starts it again. Restarting the API also applies new database migrations, which run at API startup in development.
 

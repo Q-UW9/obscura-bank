@@ -61,14 +61,27 @@ public sealed class BodySizeTests : IAsyncLifetime
         Assert.Equal(0L, await _db.DataSource.CountAsync("SELECT count(*) FROM users"));
     }
 
-    // NEW (E7, H2): the 413 comes from our body middleware, deep in the pipeline - it still carries the API policy
+    // CHANGED (E7, H2, H6): the 413 comes from our body middleware, deep in the pipeline - it still carries
+    // the API policy and the shared headers
     [Fact]
-    public async Task BodyOverCap_413_CarriesTheApiPolicy()
+    public async Task BodyOverCap_413_CarriesTheSecurityHeaders()
     {
         var response = await RegisterWithBodyOfAsync(BodyCap + 1, chunked: false);
 
         Assert.Equal(HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
         Assert.Equal("default-src 'none'; frame-ancestors 'none'", response.SingleHeader("Content-Security-Policy"));
+        SecurityHeadersTests.AssertSharedHeaders(response);
+    }
+
+    // NEW (E7, H6): "Server: Kestrel" names the software to look up vulnerabilities for
+    // Only real Kestrel adds it (the in-memory TestServer never does), so the test lives here
+    [Fact]
+    public async Task RealKestrel_SendsNoServerHeader()
+    {
+        var response = await _client.GetAsync("/api/health/db");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.False(response.Headers.Contains("Server"));
     }
 
     // A syntactically valid register body of exactly `size` bytes (ASCII, so chars = bytes)
